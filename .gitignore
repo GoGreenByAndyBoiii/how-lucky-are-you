@@ -1,0 +1,4 @@
+pipeline/raw/*
+!pipeline/raw/inform/
+pipeline/out/
+__pycache__/

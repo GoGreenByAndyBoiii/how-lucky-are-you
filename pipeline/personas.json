@@ -1,0 +1,14 @@
+[
+  {"navn": "1. Kun land: Danmark", "land": "DNK"},
+  {"navn": "2. Kun land: Nigeria", "land": "NGA"},
+  {"navn": "3. Dansk studerende, 23, kvinde (SU, forældre over middel, lidt hjælp)", "land": "DNK", "koen": "kvinde", "indkomst": 12, "formue": 25, "foraeldre_indkomst": 75, "foraeldre_formue": 70, "familiehjaelp": "lidt", "uddannelse": "gymnasie"},
+  {"navn": "4. Dansk nepo-barn, 26, mand (lav indkomst, rigeste forældre, meget hjælp)", "land": "DNK", "koen": "mand", "indkomst": 20, "formue": 50, "foraeldre_indkomst": 99, "foraeldre_formue": 99, "familiehjaelp": "meget", "uddannelse": "lang"},
+  {"navn": "5. Nigeriansk småbonde, 40, mand, børn", "land": "NGA", "koen": "mand", "indkomst": 30, "formue": 30, "foraeldre_indkomst": 20, "foraeldre_formue": 20, "familiehjaelp": "nej", "uddannelse": "grundskole", "boern": true},
+  {"navn": "6. Amerikansk læge, 45, kvinde, børn", "land": "USA", "koen": "kvinde", "indkomst": 97, "formue": 90, "foraeldre_indkomst": 70, "foraeldre_formue": 65, "familiehjaelp": "nej", "uddannelse": "phd", "boern": true},
+  {"navn": "7. Indisk IT-udvikler, 30, mand (top 5 % i Indien)", "land": "IND", "koen": "mand", "indkomst": 95, "formue": 80, "foraeldre_indkomst": 60, "foraeldre_formue": 60, "familiehjaelp": "lidt", "uddannelse": "lang"},
+  {"navn": "8. Brasiliansk rengøringsassistent, 35, kvinde, børn", "land": "BRA", "koen": "kvinde", "indkomst": 25, "formue": 20, "foraeldre_indkomst": 15, "foraeldre_formue": 15, "familiehjaelp": "nej", "uddannelse": "grundskole", "boern": true},
+  {"navn": "9. Kinesisk fabriksarbejder, 35 (kun forældre udfyldt)", "land": "CHN", "foraeldre_indkomst": 30, "foraeldre_formue": 30, "uddannelse": "gymnasie"},
+  {"navn": "10. Ung i DR Congo, 20, kvinde (gennemsnitlig familie)", "land": "COD", "koen": "kvinde", "indkomst": 50, "formue": 50, "foraeldre_indkomst": 50, "foraeldre_formue": 50, "familiehjaelp": "nej", "uddannelse": "grundskole"},
+  {"navn": "11. Saudisk ingeniør, 35, kvinde (land uden PIP-måling)", "land": "SAU", "koen": "kvinde", "indkomst": 80, "formue": 70, "foraeldre_indkomst": 70, "foraeldre_formue": 70, "familiehjaelp": "lidt", "uddannelse": "lang"},
+  {"navn": "12. Saudisk ingeniør, 35, mand (samme som 11)", "land": "SAU", "koen": "mand", "indkomst": 80, "formue": 70, "foraeldre_indkomst": 70, "foraeldre_formue": 70, "familiehjaelp": "lidt", "uddannelse": "lang"}
+]

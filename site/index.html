@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How Lucky Are You? The birth lottery</title>
+<meta name="description" content="8.1 billion people entered the birth lottery. Spin it, then see roughly where you landed. A friendly estimate built on open data. No sign-up, nothing stored.">
+<meta property="og:title" content="How Lucky Are You? The birth lottery">
+<meta property="og:description" content="Spin the birth lottery, then see roughly where you landed among 8.1 billion people.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0F1B36">
+<meta name="claude:search" content="How Lucky Are You: an interactive birth lottery. Spin a random birth weighted by population, then answer optional questions (country, where you grew up, age, income, wealth, education, parents) to see roughly where you rank among the world's 8 billion people, shown as a lottery ticket. Try what-if scenarios, collect tickets, share a ticket card. English and Danish.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Mono:wght@500&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#0F1B36;--panel:#1C2D57;--line:#34497A;--hair:#23365F;--cream:#F3EAD7;--ink:#1E1B16;--gold:#E9B949;--red:#C8392B;--mute:#B9C1DA;--pmute:#6B6253;--pline:#CBBE9F;--disp:'Big Shoulders Display',Impact,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--night);color:var(--cream);font:16px/1.5 'Work Sans',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit}
+a{color:var(--cream)}a:hover{color:var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2,h3{margin:0;font-family:var(--disp);font-weight:800;text-transform:uppercase;line-height:1;letter-spacing:.01em;text-wrap:balance}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(18px,4vw)}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.04em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:16px;font-weight:500;text-decoration:none}
+.btn:hover{border-color:var(--cream);color:var(--cream)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:600}
+.btn.gold:hover{background:#f2c95f}
+.btn.small{min-height:40px;padding:0 14px;font-size:14px;border-radius:999px;white-space:nowrap}
+.chip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:13px}
+.chip:hover{border-color:var(--cream)}
+.chip.more{background:transparent;border-style:dashed;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* header */
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}
+.logo{font-family:var(--disp);font-weight:900;font-size:22px;letter-spacing:.04em;line-height:.92;text-transform:uppercase;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.hdr nav{display:flex;gap:8px;align-items:center}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:transparent;min-height:38px;min-width:44px;cursor:pointer;font-size:13px}
+.lang button[aria-pressed=true]{background:var(--cream);color:var(--ink);font-weight:600}
+
+/* ticket */
+.tk{position:relative;background:var(--cream);color:var(--ink);border-radius:12px;box-shadow:0 10px 0 -4px var(--red)}
+.tk .row{display:flex;justify-content:space-between;gap:10px;padding:12px 16px 0;color:var(--pmute)}
+.tk .foot{border-top:2px dashed var(--pline);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tk .notch{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--night);bottom:var(--nb,30px)}
+.tk .notch.l{left:-8px}.tk .notch.r{right:-8px}
+.tk .big{font-family:var(--disp);font-weight:900;line-height:.95;letter-spacing:.005em;text-transform:uppercase}
+.tk .sub{color:var(--pmute);font-size:13px}
+
+/* home */
+.home{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding:clamp(8px,3vw,40px) 0 40px}
+.home h1{font-size:clamp(40px,6.4vw,76px);font-weight:800}
+.home .lead{color:var(--mute);font-size:17px;max-width:40ch;margin:14px 0 22px}
+.globe{display:block;width:100%;max-width:460px;aspect-ratio:1;margin:0 auto}
+.spinwrap{display:grid;gap:0;justify-items:center}
+.spin{width:min(100%,380px);margin-top:-46px;transform:rotate(-1.5deg)}
+.spin .big{font-size:52px}
+.actions{display:grid;gap:10px;max-width:380px}
+.welcome{background:var(--panel);border-radius:12px;padding:14px 16px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;max-width:460px}
+.fine{font-size:12px;color:var(--mute);margin:10px 0 0}
+@media(max-width:820px){.home{grid-template-columns:minmax(0,1fr);gap:14px}.home>div:first-child{display:contents}.home .welcome,.home .mono,.home h1,.home .lead{order:1}.home .lead{margin:0}.home .spinwrap{order:2}.home .actions{order:3;max-width:none}.home .fine{order:4;margin:0}.home h1{font-size:44px}.globe{max-width:230px}.spin{margin-top:-40px}}
+
+/* quiz */
+.qbar{position:sticky;top:0;z-index:5;background:var(--night);border-bottom:1px solid var(--hair);padding:10px 0}
+.qbar .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.round{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.seglist{display:flex;gap:3px;margin:10px 0}
+.seglist i{flex:1;height:4px;border-radius:2px;background:var(--hair)}
+.seglist i.done{background:var(--gold)}.seglist i.now{background:var(--cream)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.quiz{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;padding-block:26px 120px}
+.qcard h2{font-size:clamp(38px,5vw,54px)}
+.qcard .help{color:var(--mute);margin:10px 0 18px;max-width:46ch}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.opt{min-height:54px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:transparent;cursor:pointer;text-align:left;font-size:16px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.opt small{font-size:13px;color:var(--mute)}
+.opt:hover{border-color:var(--cream)}
+.opt[aria-pressed=true]{border:2px solid var(--gold);background:var(--panel);font-weight:600}
+.bigsel{width:100%;height:56px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 14px;font-size:17px}
+.sub{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;color:var(--mute)}
+.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;color:var(--cream)}
+.step button{width:44px;height:44px;border:0;background:transparent;font-size:22px;cursor:pointer}
+.step b{min-width:2.4em;text-align:center;font-size:18px}
+.exact{margin-top:14px}.exact summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
+.exact .row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.exact input{height:52px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0 14px;font-size:17px;width:100%}
+.qnav{display:flex;gap:10px;margin-top:24px}.qnav .btn{flex:1}.qnav .btn.gold{flex:2}
+.live .big{font-size:56px}
+.strip{display:none}
+@media(max-width:820px){
+ .quiz{grid-template-columns:minmax(0,1fr)}.quiz .live{display:none}
+ .strip{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--cream);color:var(--ink);border-top:3px dashed var(--red);padding:10px 18px calc(12px + env(safe-area-inset-bottom,0px));justify-content:space-between;align-items:center;gap:10px}
+ .strip .big{font-family:var(--disp);font-weight:900;font-size:30px;line-height:1;text-transform:uppercase}
+}
+.sharp{width:120px;height:6px;border-radius:3px;background:#DDD0B3;overflow:hidden}.sharp b{display:block;height:100%;background:var(--red)}
+
+/* result */
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;padding:10px 0 40px}
+.res .tk .big{font-size:clamp(56px,15vw,88px)}
+.rglobe{width:110px;height:110px;flex:none}
+.tabs{display:flex;background:var(--panel);border-radius:10px;padding:4px;gap:4px;margin:22px 0 0}
+.tabs button{flex:1;border:0;border-radius:7px;background:transparent;min-height:40px;cursor:pointer;font-size:13px}
+.tabs button[aria-selected=true]{background:var(--cream);color:var(--ink);font-weight:600}
+.verdict{font-family:var(--disp);font-size:28px;margin:22px 0 6px}
+.vtext{color:var(--mute);margin:0;max-width:52ch}
+.dots{width:100%;margin-top:16px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.scores div{background:var(--panel);border-radius:12px;padding:12px 14px}
+.scores b{display:block;font-family:var(--disp);font-size:28px;font-weight:800;text-transform:uppercase}
+.scores span{font-size:12px;color:var(--mute)}
+.sec{margin-top:26px}
+.sec .h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.sec h2{font-size:26px}
+.sec .h span{font-size:12px;color:var(--mute);text-align:right}
+.whatif{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.whatif button{text-align:left;border:1px solid var(--line);background:transparent;border-radius:12px;padding:12px;min-height:64px;cursor:pointer;font-size:14px;line-height:1.3}
+.whatif button:hover{border-color:var(--cream)}
+.whatif .spinw{border-color:var(--gold);color:var(--gold)}
+.stack{display:flex;gap:10px;overflow-x:auto;padding:6px 4px 10px}
+.mtk{flex:0 0 120px;background:var(--cream);color:var(--ink);border-radius:8px;padding:10px;border:0;text-align:left;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:2px}
+.mtk:nth-child(3n+2){transform:rotate(1.5deg)}.mtk:nth-child(3n){transform:rotate(-1deg)}
+.mtk.on{outline:3px solid var(--gold);outline-offset:2px}
+.mtk b{font-family:var(--disp);font-weight:900;font-size:26px;line-height:1;text-transform:uppercase}
+.mtk span{font-size:11px;color:var(--pmute)}
+.mtk .x{position:absolute;top:2px;right:4px;font-size:16px;color:var(--pmute);padding:2px 6px}
+.facts{margin:0;padding-left:18px;display:grid;gap:8px;color:var(--cream)}
+.cant{font-size:13px;color:var(--mute);border-top:1px solid var(--hair);padding-top:10px;margin-top:18px}
+.cant summary{cursor:pointer;color:var(--cream);min-height:32px;padding:4px 0}
+.cant p{margin:6px 0 0}
+.endbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.shared{background:var(--gold);color:var(--ink);border-radius:12px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.shared .btn{border-color:var(--ink);color:var(--ink);min-height:40px}
+@media(max-width:820px){.res{grid-template-columns:minmax(0,1fr)}.endbar{grid-template-columns:minmax(0,1fr)}}
+
+/* share */
+.share{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;padding:30px 0;border-top:1px solid var(--hair)}
+.share img{width:100%;max-width:400px;display:block;margin:0 auto;border-radius:12px}
+.share h2{font-size:34px}
+.share p{color:var(--mute)}
+.sharebtns{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:820px){.share{grid-template-columns:minmax(0,1fr)}.share img{order:-1}}
+
+/* areas */
+.areas{padding:30px 0;border-top:1px solid var(--hair);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(20px,4vw,48px)}
+.areas h2{font-size:34px}.areas p{color:var(--mute)}
+.rows{display:grid;gap:6px}
+.arow{display:grid;grid-template-columns:12em minmax(0,1fr) 2.6em;align-items:center;gap:12px;font-size:15px}
+.an{display:flex;align-items:center;gap:8px}
+.tr{height:12px;background:var(--hair);border-radius:6px;overflow:hidden}.tr b{display:block;height:100%;background:var(--gold);border-radius:6px;transition:width .4s}
+.arow em{font-style:normal;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.ib{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--mute);background:transparent;color:var(--mute);font:italic 600 13px Georgia,serif;cursor:pointer;position:relative}
+.ib::after{content:'';position:absolute;inset:-9px}
+.ib[aria-expanded=true]{background:var(--cream);color:var(--ink)}
+.info{margin:6px 0 10px;padding:12px 14px;background:var(--panel);border-radius:10px;font-size:14px}
+.info p{margin:0 0 6px;color:var(--cream)}.info ul{margin:0 0 6px;padding-left:18px}.info .src{color:var(--mute);font-size:12px;margin:0}
+@media(max-width:820px){.areas{grid-template-columns:minmax(0,1fr)}.arow{grid-template-columns:9em minmax(0,1fr) 2.4em;font-size:14px}}
+
+/* method */
+.method{padding:20px 0 50px;max-width:780px}
+.method h2{font-size:clamp(34px,5vw,48px);margin-bottom:14px}
+.method h3{font-size:24px;margin:30px 0 8px}
+.method p,.method li{max-width:68ch;color:var(--cream)}
+.method .lead{font-size:18px}
+.method .note{background:var(--panel);border-left:4px solid var(--gold);padding:12px 16px;border-radius:6px;margin:18px 0}
+.method a{color:var(--gold)}
+.mt{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+.mt th,.mt td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--hair);vertical-align:top}
+.mt td.num,.mt th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tscroll{overflow-x:auto}
+footer{border-top:1px solid var(--hair);padding:20px 0 40px;font-size:13px;color:var(--mute)}
+footer p{margin:4px 0;max-width:80ch}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;background:var(--cream);color:var(--ink);border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.4);font-size:14px}
+.toast button{border:0;background:var(--ink);color:var(--cream);border-radius:8px;min-height:36px;padding:0 12px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hdr">
+    <button class="logo" id="logo" type="button" aria-label="How Lucky Are You? Home">How lucky<br>are you?</button>
+    <nav><a class="btn small" href="#method" id="mlink">How it works</a><div class="lang" role="group" aria-label="Language"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="da" aria-pressed="false">DA</button></div></nav>
+  </header>
+</div>
+
+<!-- HOME -->
+<main id="vHome" class="wrap">
+  <section class="home">
+    <div>
+      <div class="welcome" id="welcome" hidden><span id="wTxt"></span><span style="display:flex;gap:8px"><button class="btn small" type="button" id="wCont"></button><button class="btn small" type="button" id="wFresh"></button></span></div>
+      <p class="mono" style="color:var(--gold);margin:0" id="kicker">THE BIRTH LOTTERY</p>
+      <h1 id="h1">8.1 billion people entered the birth lottery.</h1>
+      <p class="lead" id="lead">Spin to see where a random person lands. Then find out where you did.</p>
+      <div class="actions">
+        <button class="btn gold" type="button" id="start">Now test your own luck →</button>
+        <button class="btn" type="button" id="spinBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4v6h6"/><path d="M20 20v-6h-6"/><path d="M5.5 15a7 7 0 0 0 12 2.5M18.5 9a7 7 0 0 0-12-2.5"/></svg><span id="spinTxt">Spin the lottery</span></button>
+      </div>
+      <p class="fine" id="fine">2 minutes · no sign-up · nothing is stored</p>
+    </div>
+    <div class="spinwrap">
+      <svg class="globe" id="globe" viewBox="0 0 500 500" role="img" aria-label="Globe"></svg>
+      <div class="tk spin" id="spinTk" aria-live="polite">
+        <div class="row mono"><span id="spLab">RANDOM DRAW</span><span id="spNo">No. —</span></div>
+        <div style="padding:4px 16px 12px;display:flex;flex-direction:column;gap:2px">
+          <span style="font-size:15px;font-weight:600" id="spWhere">Press spin</span>
+          <span class="big" id="spTop">TOP ?%</span>
+          <span class="sub" id="spLike"></span>
+        </div>
+        <div class="foot mono" style="color:var(--pmute)"><span id="spCount">YOUR SPINS: 0</span><span id="spAvg"></span></div>
+        <i class="notch l" style="--nb:26px"></i><i class="notch r" style="--nb:26px"></i>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- QUIZ -->
+<div id="vQuiz" hidden>
+  <div class="qbar"><div class="wrap">
+    <div class="top">
+      <button class="round" type="button" id="qBack" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="mono" id="qOf" style="color:var(--mute)"></span>
+      <button class="btn small" type="button" id="qSee" style="border-color:var(--gold);color:var(--gold)">See result</button>
+    </div>
+    <div class="seglist" id="qSeg" aria-hidden="true"></div>
+    <div class="chips" id="qChips"></div>
+  </div></div>
+  <main class="wrap quiz">
+    <section class="qcard" id="q" aria-live="polite"></section>
+    <aside class="live">
+      <div class="tk">
+        <div class="row mono"><span id="lvLab">YOUR TICKET SO FAR</span><span id="lvLand"></span></div>
+        <div style="padding:6px 16px 14px"><span class="big" id="lvTop">TOP –</span><div class="sub" id="lvRange"></div></div>
+        <div class="foot"><span class="sub" id="lvSharp">Sharper with each answer</span><span class="sharp"><b id="lvBar" style="width:0"></b></span></div>
+        <i class="notch l"></i><i class="notch r"></i>
+      </div>
+      <p class="fine" id="privacy">Nothing you enter leaves your browser.</p>
+    </aside>
+  </main>
+  <div class="strip" aria-hidden="true"><div><div class="mono" style="color:var(--pmute)" id="stLab">YOUR TICKET SO FAR</div><div class="big" id="stTop">TOP –</div></div><div style="display:grid;justify-items:end;gap:4px"><span class="sub" style="font-size:12px;color:var(--pmute)" id="stSharp"></span><span class="sharp"><b id="stBar" style="width:0"></b></span></div></div>
+</div>
+
+<!-- RESULT -->
+<div id="vRes" hidden>
+  <main class="wrap">
+    <div class="shared" id="sharedBar" hidden><span id="shTxt">This is someone's shared ticket.</span><button class="btn small" type="button" id="shOwn">Test your own luck</button></div>
+    <section class="res">
+      <div>
+        <div class="tk">
+          <div class="row mono"><span id="rLab">YOUR TICKET</span><span id="rNo">No. —</span></div>
+          <div style="display:flex;align-items:center;gap:10px;padding:2px 12px 12px 16px">
+            <div style="flex:1;display:flex;flex-direction:column;gap:2px">
+              <span style="font-size:14px;font-weight:600" id="rWho"></span>
+              <span class="big" id="rTop">TOP –</span>
+              <span class="sub" id="rRange"></span>
+            </div>
+            <svg class="rglobe" id="rGlobe" viewBox="0 0 500 500" aria-hidden="true"></svg>
+          </div>
+          <div class="foot"><span style="font-size:14px" id="rPeople"></span><span class="mono" style="color:var(--pmute)" id="rTab">WORLD</span></div>
+          <i class="notch l"></i><i class="notch r"></i>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Compare with" id="tabs">
+          <button role="tab" type="button" data-t="T" aria-selected="true" id="tb1">World</button>
+          <button role="tab" type="button" data-t="E" aria-selected="false" id="tb2">In your country</button>
+          <button role="tab" type="button" data-t="F" aria-selected="false" id="tb3">Birth luck</button>
+        </div>
+        <h3 class="verdict" id="verdict"></h3>
+        <p class="vtext" id="vtext"></p>
+        <svg class="dots" id="dots" viewBox="0 0 400 250" role="img" aria-label="1000 dots, each about 8 million people"></svg>
+        <div class="legend"><span><i style="background:var(--cream)"></i><em id="lg1" style="font-style:normal"></em></span><span><i style="background:var(--gold)"></i><em id="lg2" style="font-style:normal"></em></span><span><i style="background:var(--red)"></i><em id="lg3" style="font-style:normal"></em></span><span id="lg4"></span></div>
+        <div class="scores">
+          <div><b id="sL">–</b><span id="sLl"></span></div><div><b id="sP">–</b><span id="sPl"></span></div>
+          <div><b id="sF">–</b><span id="sFl"></span></div><div><b id="sE">–</b><span id="sEl"></span></div>
+        </div>
+      </div>
+      <div>
+        <div class="sec" style="margin-top:0"><div class="h"><h2 id="hAns">Your answers</h2><span id="hAnsS">Tap to change</span></div><div class="chips" id="rChips"></div></div>
+        <div class="sec"><div class="h"><h2 id="hWi">What if…</h2></div><div class="whatif" id="whatif"></div></div>
+        <div class="sec"><div class="h"><h2 id="hTk">Your tickets</h2><span id="hTkS">Saved on this device only</span></div><div class="stack" id="stack"></div><button class="btn small" type="button" id="saveTk">Keep this ticket</button></div>
+        <div class="sec"><ul class="facts" id="facts"></ul>
+          <details class="cant"><summary id="cantS">What this can't see</summary><p id="cantP"></p></details></div>
+        <div class="endbar"><button class="btn gold" type="button" id="toShare">Share this ticket</button><button class="btn" type="button" id="edit">Edit answers</button><button class="btn" type="button" id="over">Start over</button></div>
+      </div>
+    </section>
+    <section class="share" id="share">
+      <div>
+        <h2 id="shh">Share your ticket</h2>
+        <p id="shp">Only your overall result and country are on the card. Never your income or family.</p>
+        <div class="sharebtns"><button class="btn gold" type="button" id="doShare">Share image</button><a class="btn" id="dl" download="my-birth-lottery-ticket.png">Download</a><button class="btn" type="button" id="copyLink">Copy link to this scenario</button></div>
+        <p class="fine" id="linkNote">The link contains your answers, so only share it if you're happy with that.</p>
+      </div>
+      <img id="card" alt="">
+    </section>
+    <section class="areas">
+      <div><h2 id="ah">How your country does</h2><p id="ap"></p></div>
+      <div class="rows" id="rows"></div>
+    </section>
+  </main>
+</div>
+
+<!-- METHOD -->
+<div id="vMethod" hidden>
+  <main class="wrap">
+    <button class="btn small" type="button" id="mBack" style="margin:6px 0 10px">← Back</button>
+    <section class="band method" id="method">
+ <div class="wrap">
+  <div data-lang="en">
+   <h2>How it works</h2>
+   <p class="lead">This is a playful estimate, not a judgement. Where you were born and who you were born to is luck, not merit or fault. The page shows how unevenly that luck is spread, so we can talk about it.</p>
+   <div class="note">All numbers are estimates built from public data. They can be wrong for any one person, and they say nothing about your worth, your choices or how happy you are.</div>
+   <h3>The basic idea</h3>
+   <p>We split every country into 100 income groups, from poorest to richest, using the World Bank's household surveys. That gives about 20,000 groups that together make up the world's population. Each group gets a score on 14 areas, and you are placed among them.</p>
+   <p>On each area, a score from 0 to 100 means: the share of the world's population you are ahead of. 90 means you are ahead of 90% of people on that area. Because it is a ranking, a billionaire is simply 100: more money adds less and less.</p>
+   <h3>Two numbers, and one in the middle</h3>
+   <ul>
+    <li><b>Your country's luck:</b> health, safety, safety net, living conditions, freedom, education system, work, mobility, children and family, environment, travel freedom and disaster risk where you live.</li>
+    <li><b>Your personal luck:</b> your income, your wealth and your education, compared with everyone on Earth.</li>
+    <li><b>Overall:</b> the average of the two. <b>Birth luck</b> uses your parents' situation instead of your own.</li>
+   </ul>
+   <h3>Areas and weights</h3>
+   <div class="tscroll"><table class="mt" id="mwEn"></table></div>
+   <p>The weights are our own choice. They are inspired by the World Happiness Report, where income, healthy life expectancy, social support and freedom explain most of the difference between countries, and by the UN's Human Development Index.</p>
+   <h3>What your answers do</h3>
+   <ul>
+    <li><b>Income and wealth</b> place you within your country. Amounts are converted with purchasing power, so they compare fairly across countries.</li>
+    <li><b>How many live on the income</b> divides it per person, matching how the World Bank measures it.</li>
+    <li><b>Family help</b> blends your family's position into yours: none 0%, a little 20%, a lot 50%. Only upwards. This is our own estimate.</li>
+    <li><b>Region and city/countryside</b> adjust living conditions, education and, if you skip income, our guess of it.</li>
+    <li><b>Age</b> uses how old someone your age can expect to get. <b>Gender</b> uses women's or men's life expectancy and, for women, the legal equality of women.</li>
+    <li><b>Children</b> double the weight of the children and family area.</li>
+   </ul>
+   <h3>Why there is a range</h3>
+   <p>Anything you skip, we treat as unknown and show a range: a low and a high estimate with the most likely one in the middle. If you give your parents' situation but not your own, we guess from how much income passes from parents to children in your country.</p>
+   <h3>Sources</h3>
+   <div class="tscroll"><table class="mt">
+    <tr><th>Source</th><th>Used for</th><th>Licence</th></tr>
+    <tr><td>World Bank: Poverty and Inequality Platform, regional poverty data (SPID), GDIM, WGI, Women, Business and the Law, World Development Indicators</td><td>Income, regions, social mobility, political stability, women's rights, work, electricity, air</td><td>CC BY 4.0</td></tr>
+    <tr><td>World Inequality Database</td><td>Wealth, and income for countries without surveys</td><td>Free access, terms being confirmed</td></tr>
+    <tr><td>UN (World Population Prospects, IGME, UNDP), UNODC</td><td>Population, life expectancy, child deaths, schooling, murders</td><td>CC BY 3.0 IGO</td></tr>
+    <tr><td>ILO</td><td>Social safety net, unemployment, insecure work</td><td>CC BY 4.0</td></tr>
+    <tr><td>WHO and UNICEF</td><td>Health care access, drinking water</td><td>CC BY 4.0</td></tr>
+    <tr><td>Uppsala Conflict Data Program</td><td>Deaths in armed conflict</td><td>CC BY 4.0</td></tr>
+    <tr><td>V-Dem</td><td>Democracy, rule of law, corruption</td><td>CC BY-SA 4.0</td></tr>
+    <tr><td>EU JRC INFORM Risk Index</td><td>Natural disaster risk</td><td>CC BY 4.0</td></tr>
+    <tr><td>Wikipedia, "Visa requirements for … citizens"</td><td>Travel freedom (our own count)</td><td>CC BY-SA 4.0</td></tr>
+    <tr><td>FAO, ITU (via the World Bank)</td><td>Hunger, internet use</td><td>Open data</td></tr>
+    <tr><td>World Happiness Report</td><td>Shown only, not scored</td><td>CC BY 4.0</td></tr>
+   </table></div>
+   <h3>What it can't do</h3>
+   <ul>
+    <li>Country figures are national averages. Two people in the same country can live very different lives.</li>
+    <li>If you grew up somewhere else, your birth luck uses that country and your parents' place there. Country scores apply to everyone who lives in a country. Immigrants often meet discrimination at work and in housing, which there is no fair, open data to measure. Your own income catches part of it.</li>
+    <li>Some countries lack recent figures. Those are filled in from similar countries and marked "estimated".</li>
+    <li>Rich countries measure income, poorer countries often measure consumption. The World Bank mixes the two.</li>
+    <li>We can't measure what matters most to many people: love, friendship, health of your own, meaning.</li>
+   </ul>
+   <h3>Travel freedom table</h3>
+   <p>Our count of countries each passport can enter without applying for a visa in advance, derived from Wikipedia and shared under CC BY-SA 4.0.</p>
+   <button type="button" class="btn" data-copyvisa>Copy table (CSV)</button>
+  </div>
+  <div data-lang="da" hidden>
+   <h2>Sådan virker det</h2>
+   <p class="lead">Det her er et legende estimat, ikke en dom. Hvor du er født, og hvem du er født af, er held, ikke fortjeneste eller skyld. Siden viser, hvor ulige det held er fordelt, så vi kan tale om det.</p>
+   <div class="note">Alle tal er estimater bygget på offentlige data. De kan ramme forkert for den enkelte, og de siger intet om dit værd, dine valg eller hvor lykkelig du er.</div>
+   <h3>Grundidéen</h3>
+   <p>Vi deler hvert land op i 100 indkomstgrupper, fra fattigst til rigest, ud fra Verdensbankens husstandsundersøgelser. Det giver ca. 20.000 grupper, som tilsammen er verdens befolkning. Hver gruppe får en score på 14 områder, og du bliver placeret blandt dem.</p>
+   <p>På hvert område betyder en score fra 0 til 100: den andel af verdens befolkning, du ligger foran. 90 betyder, at du ligger foran 90 % af alle på det område. Fordi det er en rangering, er en milliardær bare 100: flere penge betyder mindre og mindre.</p>
+   <h3>To tal og ét i midten</h3>
+   <ul>
+    <li><b>Dit lands held:</b> sundhed, sikkerhed, sikkerhedsnet, levevilkår, frihed, uddannelsessystem, arbejde, mobilitet, børn og familie, miljø, rejsefrihed og katastroferisiko, der hvor du bor.</li>
+    <li><b>Dit personlige held:</b> din indkomst, din formue og din uddannelse sammenlignet med alle på jorden.</li>
+    <li><b>Samlet:</b> gennemsnittet af de to. <b>Fødselsheld</b> bruger dine forældres situation i stedet for din egen.</li>
+   </ul>
+   <h3>Områder og vægte</h3>
+   <div class="tscroll"><table class="mt" id="mwDa"></table></div>
+   <p>Vægtene er vores eget valg. De er inspireret af World Happiness Report, hvor indkomst, sund levealder, at have nogen at regne med og frihed forklarer det meste af forskellen mellem lande, og af FN's Human Development Index.</p>
+   <h3>Hvad dine svar gør</h3>
+   <ul>
+    <li><b>Indkomst og formue</b> placerer dig i dit land. Beløb omregnes med købekraft, så de kan sammenlignes på tværs af lande.</li>
+    <li><b>Hvor mange der lever af indkomsten</b> deler den pr. person, som Verdensbanken måler den.</li>
+    <li><b>Familiehjælp</b> blander din families placering ind i din: ingen 0 %, lidt 20 %, meget 50 %. Kun opad. Det er vores eget skøn.</li>
+    <li><b>Region og by/land</b> justerer levevilkår, uddannelse og, hvis du springer indkomst over, vores gæt på den.</li>
+    <li><b>Alder</b> bruger, hvor gammel en på din alder kan forvente at blive. <b>Køn</b> bruger kvinders eller mænds levealder og, for kvinder, kvinders juridiske ligestilling.</li>
+    <li><b>Børn</b> fordobler vægten på området børn og familie.</li>
+   </ul>
+   <h3>Hvorfor der er et interval</h3>
+   <p>Alt, du springer over, behandler vi som ukendt og viser et interval: et lavt og et højt bud med det mest sandsynlige i midten. Hvis du angiver dine forældres situation, men ikke din egen, gætter vi ud fra, hvor meget indkomst går i arv i dit land.</p>
+   <h3>Kilder</h3>
+   <div class="tscroll"><table class="mt">
+    <tr><th>Kilde</th><th>Bruges til</th><th>Licens</th></tr>
+    <tr><td>Verdensbanken: Poverty and Inequality Platform, regionale fattigdomsdata (SPID), GDIM, WGI, Women, Business and the Law, World Development Indicators</td><td>Indkomst, regioner, social mobilitet, politisk stabilitet, kvinders rettigheder, arbejde, strøm, luft</td><td>CC BY 4.0</td></tr>
+    <tr><td>World Inequality Database</td><td>Formue og indkomst for lande uden undersøgelser</td><td>Frit tilgængelig, vilkår ved at blive bekræftet</td></tr>
+    <tr><td>FN (World Population Prospects, IGME, UNDP), UNODC</td><td>Befolkning, levealder, børnedødelighed, skolegang, drab</td><td>CC BY 3.0 IGO</td></tr>
+    <tr><td>ILO</td><td>Sikkerhedsnet, arbejdsløshed, usikkert arbejde</td><td>CC BY 4.0</td></tr>
+    <tr><td>WHO og UNICEF</td><td>Adgang til sundhed, drikkevand</td><td>CC BY 4.0</td></tr>
+    <tr><td>Uppsala Conflict Data Program</td><td>Dødsfald i væbnet konflikt</td><td>CC BY 4.0</td></tr>
+    <tr><td>V-Dem</td><td>Demokrati, retssikkerhed, korruption</td><td>CC BY-SA 4.0</td></tr>
+    <tr><td>EU JRC INFORM Risk Index</td><td>Risiko for naturkatastrofer</td><td>CC BY 4.0</td></tr>
+    <tr><td>Wikipedia, "Visa requirements for … citizens"</td><td>Rejsefrihed (vores egen optælling)</td><td>CC BY-SA 4.0</td></tr>
+    <tr><td>FAO, ITU (via Verdensbanken)</td><td>Sult, internetbrug</td><td>Åbne data</td></tr>
+    <tr><td>World Happiness Report</td><td>Kun vist, tæller ikke med</td><td>CC BY 4.0</td></tr>
+   </table></div>
+   <h3>Det kan den ikke</h3>
+   <ul>
+    <li>Landetal er gennemsnit. To mennesker i samme land kan leve vidt forskellige liv.</li>
+    <li>Voksede du op et andet sted, bruger dit fødselsheld det land og dine forældres placering der. Landescorerne gælder alle, der bor i landet. Indvandrere møder ofte diskrimination på arbejde og boligmarked, og der findes ingen fair, åbne data til at måle det. Din egen indkomst fanger en del af det.</li>
+    <li>Nogle lande mangler nye tal. De udfyldes ud fra lignende lande og markeres "estimeret".</li>
+    <li>Rige lande måler indkomst, fattigere lande ofte forbrug. Verdensbanken blander de to.</li>
+    <li>Vi kan ikke måle det, der betyder mest for mange: kærlighed, venskab, ens eget helbred, mening.</li>
+   </ul>
+   <h3>Tabel over rejsefrihed</h3>
+   <p>Vores optælling af, hvor mange lande hvert pas giver adgang til uden at søge visum på forhånd, udledt fra Wikipedia og delt under CC BY-SA 4.0.</p>
+   <button type="button" class="btn" data-copyvisa>Kopiér tabel (CSV)</button>
+  </div>
+ </div>
+</section>
+
+  </main>
+</div>
+
+<footer><div class="wrap"><p id="f1"></p><p id="f2"></p><p id="status">Loading data …</p></div></footer>
+<div class="toast" id="toast" hidden role="status"><span id="toastT"></span><button type="button" id="toastB"></button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3/dist/d3-array.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3/dist/d3-geo.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js" defer></script>
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+const $ = id => document.getElementById(id);
+let D = null, C = {}, LANG = 'en', step = 0, view = 'home', tab = 'T', editMode = false, sharedView = false;
+const S0 = {land: null, grew: null, region: null, by: null, alder: null, koen: null, incP: null, ind: null, hh: 1, formP: null, form: null, udd: null, findP: null, find: null, fhh: 4, fformP: null, fform: null, hjaelp: null, boern: null};
+const S = {...S0};
+const NUM = {"AFG":"004","ALB":"008","DZA":"012","AND":"020","AGO":"024","ATG":"028","ARG":"032","ARM":"051","ABW":"533","AZE":"031","AUS":"036","BHS":"044","BHR":"048","BGD":"050","BRB":"052","BLR":"112","BEL":"056","BLZ":"084","BEN":"204","BMU":"060","BTN":"064","BOL":"068","BIH":"070","BWA":"072","BRA":"076","BRN":"096","BGR":"100","BFA":"854","BDI":"108","KHM":"116","CMR":"120","CAN":"124","CYM":"136","CHL":"152","COL":"170","COM":"174","CRI":"188","CUW":"531","CYP":"196","COD":"180","DNK":"208","ARE":"784","PSE":"275","CAF":"140","DOM":"214","DJI":"262","DMA":"212","ECU":"218","EGY":"818","SLV":"222","CIV":"384","EST":"233","SWZ":"748","ETH":"231","FJI":"242","PHL":"608","FIN":"246","FRA":"250","GAB":"266","GMB":"270","GEO":"268","GHA":"288","GRD":"308","GRC":"300","GRL":"304","GTM":"320","GIN":"324","GNB":"624","GUY":"328","HTI":"332","HND":"340","HKG":"344","IND":"356","IDN":"360","IRQ":"368","IRN":"364","IRL":"372","ISL":"352","ISR":"376","ITA":"380","JAM":"388","JPN":"392","JOR":"400","CPV":"132","KAZ":"398","KEN":"404","CHN":"156","KGZ":"417","KIR":"296","HRV":"191","KWT":"414","LAO":"418","LSO":"426","LVA":"428","LBN":"422","LBR":"430","LBY":"434","LTU":"440","LUX":"442","MAC":"446","MDG":"450","MWI":"454","MYS":"458","MDV":"462","MLI":"466","MLT":"470","MAR":"504","MHL":"584","MRT":"478","MUS":"480","MEX":"484","FSM":"583","MDA":"498","MNG":"496","MNE":"499","MOZ":"508","MMR":"104","NAM":"516","NRU":"520","NLD":"528","NPL":"524","NZL":"554","NIC":"558","NER":"562","NGA":"566","MKD":"807","NOR":"578","OMN":"512","PAK":"586","PLW":"585","PAN":"591","PNG":"598","PRY":"600","PER":"604","POL":"616","PRT":"620","PRI":"630","QAT":"634","COG":"178","ROU":"642","RUS":"643","RWA":"646","KNA":"659","LCA":"662","VCT":"670","SLB":"090","WSM":"882","SMR":"674","SAU":"682","CHE":"756","SEN":"686","SRB":"688","SYC":"690","SLE":"694","SGP":"702","SXM":"534","SVK":"703","SVN":"705","SOM":"706","ESP":"724","LKA":"144","GBR":"826","SDN":"729","SUR":"740","SWE":"752","ZAF":"710","KOR":"410","SSD":"728","SYR":"760","STP":"678","TJK":"762","TZA":"834","TCD":"148","THA":"764","TLS":"626","CZE":"203","TGO":"768","TON":"776","TTO":"780","TUN":"788","TKM":"795","TCA":"796","TUV":"798","TUR":"792","DEU":"276","USA":"840","UGA":"800","UKR":"804","HUN":"348","URY":"858","UZB":"860","VUT":"548","VNM":"704","ZMB":"894","ZWE":"716","GNQ":"226","AUT":"040"};
+
+const TXT = {
+ en: {
+  h1: 'How lucky are you?', intro: "See roughly where you rank among the world's 8 billion people. Answer as many questions as you like. Skip anything.",
+  privacy: 'Nothing you enter leaves your browser.', of: 'of the world', est: 'Estimate', estd: 'Estimate · several figures estimated',
+  range: (a, b) => `Somewhere between ${a} and ${b}. Answer more to narrow it down.`, rangeTight: 'Still a margin of a few percentage points.',
+  people: n => `Luckier than about ${n} people`, lg: ["People you're luckier than", 'Uncertainty', 'You', '1 dot ≈ 8 million people'],
+  sc: ["Your country's luck", 'Your personal luck', 'Birth luck', c => 'In ' + c], mini: 'Your luck in the world',
+  qof: (i, n) => `Question ${i} of ${n}`, back: 'Back', skip: 'Skip', next: 'Next', done: 'See my result', exact: 'Type an exact amount instead', exactAge: 'Type your exact age',
+  ah: c => 'How ' + c + ' does', ap: "Each bar shows the share of the world's population your country ranks above in that area. Together they make up your country's luck.",
+  shh: 'Share your ticket', shp: 'Sized for an Instagram post (4:5). Press and hold the image, or right-click it, to save.', lcol: 'Colour', lshow: 'Show on the card',
+  cols: ['Tomato', 'Sunshine', 'Night'], vis: ['Overall', 'Country', 'Birth luck'], copy: 'Copy text', copied: 'Copied', copyFail: 'Select the text and copy it',
+  f1: '<b>A playful estimate, not the truth.</b> The model compares you with the world on 14 areas: income, wealth, education, health, safety, social safety net, basic living conditions, freedom and rule of law, work, social mobility, children and family, environment, travel freedom, and climate and disaster risk.',
+  f2: 'Data: World Bank (PIP, regional poverty data SPID, GDIM, WGI, Women, Business and the Law, education via Wittgenstein Centre), World Inequality Database, UN, UNODC, UCDP, ILO, WHO/UNICEF, FAO, ITU, V-Dem, EU JRC INFORM, Wikipedia (visa rules, CC BY-SA 4.0) and World Happiness Report (shown only, not scored). Latest figures as of December 2026. Countries marked "estimated" lack a measured income distribution or several other figures, which are then based on similar countries.',
+  status: (n, p, d) => `${n} countries · ${p} billion people · data updated ${d}`,
+  areas: {sundhed: 'Health and lifespan', sikkerhed: 'Safety', sikkerhedsnet: 'Social safety net', basale: 'Basic living conditions', frihed: 'Freedom and rule of law', uddannelse: 'Education', arbejde: 'Work', mobilitet: 'Social mobility', boern: 'Children and family', miljoe: 'Environment (air)', rejse: 'Travel freedom', klima: 'Climate and disaster risk'},
+  info: {
+   sundhed: r => [`Life expectancy (50%) and access to essential health care (50%). If you give your age, we use how old someone your age can expect to get.`, [`Life expectancy at birth: ${r.le} years`, `Health care access index: ${r.uhc} of 100`], 'UN World Population Prospects, WHO'],
+   sikkerhed: r => ['Murders (45%), deaths in armed conflict over the last 5 years (30%) and political stability, meaning the risk of unrest, coups and political violence (25%).', [`Murders: ${r.homicide} per 100,000 a year`, `Conflict deaths: ${r.conflict} per 100,000 a year`, `Political stability: ${r.stability} (scale about −2.5 to +2.5)`], 'UNODC, Uppsala Conflict Data Program, World Bank (WGI)'],
+   sikkerhedsnet: r => ['The share of people covered by at least one social benefit, such as child benefit, unemployment benefit, pension or disability benefit.', [`Covered: ${r.socprot}% of the population`], 'ILO'],
+   basale: r => ['Safe drinking water, electricity, enough food and internet access, a quarter each. If you say whether you live in a city or the countryside, we use the figures for that.', [`Safely managed drinking water: ${r.water}% (city ${r.water_u}%, countryside ${r.water_r}%)`, `Electricity: ${r.elec}% (city ${r.elec_u}%, countryside ${r.elec_r}%)`, `Undernourished: ${r.hunger}%`, `Use the internet: ${r.internet}%`], 'WHO/UNICEF, World Bank, FAO, ITU'],
+   frihed: r => ['Democracy and civil liberties (50%), rule of law (25%) and absence of corruption (25%). For women, the legal equality of women also counts.', [`Liberal democracy: ${r.libdem} (0 to 1)`, `Rule of law: ${r.rule} (0 to 1)`, `Corruption: ${r.corr} (0 to 1, lower is better)`, `Women's legal rights: ${r.wbl} of 100`], 'V-Dem, World Bank (Women, Business and the Law)'],
+   uddannelse: r => ['How many years of school a child can expect (50%), adjusted for how much they actually learn (50%). Your own education counts in your personal luck.', [`Expected years of school: ${r.eys}`, `Learning-adjusted years: ${r.lays}`], 'UNDP, World Bank'],
+   arbejde: r => ['Unemployment (30%) and the share working without a contract or rights, such as day labourers and unpaid family workers (70%). Low unemployment in poor countries often hides insecure work, so that counts more.', [`Unemployment: ${r.unemp}%`, `Insecure work: ${r.vuln}% of workers`], 'ILO (via the World Bank)'],
+   mobilitet: r => ["How much parents' income decides their children's income. 0 means not at all, 1 means completely. Lower is better.", [`Income persistence: ${r.ige}`], 'World Bank (GDIM). Estimated from inequality where not measured'],
+   boern: r => ['How many children die before turning 5 (60%) and the length of paid maternity leave (40%).', [`Child deaths: ${r.childmort} per 1,000 births`, `Paid maternity leave: ${r.matleave} days`], 'UN IGME, World Bank'],
+   miljoe: r => ['Air pollution from fine particles (PM2.5). The WHO recommends at most 5.', [`Fine particles: ${r.pm25} µg/m³`], 'WHO (via the World Bank)'],
+   rejse: r => ['How many of the 193 UN member states the passport lets you visit without applying for a visa in advance (visa-free, visa on arrival or electronic travel permit).', [`Countries open: ${r.visa}`], 'Counted from Wikipedia’s “Visa requirements for … citizens” pages (CC BY-SA 4.0)'],
+   klima: r => ['Exposure to natural hazards such as floods, cyclones, droughts and earthquakes.', [`Hazard exposure: ${r.hazard} of 10`], 'EU JRC INFORM Risk Index'],
+  },
+  pickReg: 'Choose a region', sameC: 'Same country as now', infoBtn: 'What does this measure?', srcL: 'Source', estL: '* estimated (no recent figure, so based on similar countries)', happy: (c, v, w) => `People in ${c} rate their lives ${v} out of 10 on average (world: about ${w}). Not part of the score.`,
+  lev: ['Among the lowest', 'Below typical', 'Typical', 'Above typical', 'High', 'Very high'], debt: 'In debt', zero: 'About nothing',
+  bn: 'billion', mn: 'million', ans: {land: 'Country', grew: 'Grew up in', region: 'Region', by: 'Lives in', alder: 'Age', koen: 'Gender', inc: 'Income', form: 'Wealth', udd: 'Education', finc: "Parents' income", fform: "Parents' wealth", hjaelp: 'Family help', boern: 'Children'},
+  Q: {
+   land: ['Where do you live?', 'The biggest single factor. Pick the country you live in now.'],
+   grew: ['Where did you grow up?', 'Used for the luck you were born into. If you moved as a child or an adult, pick where you spent most of your childhood.'],
+   region: ['Which region do you live in?', 'Optional. In big countries, life can look very different from one region to the next.'],
+   by: ['Do you live in a city or the countryside?', 'In many countries, water, power and jobs are much easier to get in cities.'],
+   alder: ['How old are you?', 'Used for how long you can expect to live where you are.'],
+   koen: ['What is your gender?', 'In some countries women have fewer rights than men.'],
+   inc: ['Roughly what do you earn a year, after tax?', 'Pick the closest. The amounts are what people in your country typically earn.'], hh: 'How many people live on it, including you?',
+   form: ['What are you worth?', 'Savings and home value, minus any debt. Pick the closest.'],
+   udd: ['What is your highest education?', ''],
+   finc: ["What did your parents earn a year, after tax, when you grew up?", 'Both parents together, in the country you grew up in. Pick the closest.'], fhh: 'How many of you lived at home?',
+   fform: ["What were your parents worth?", 'Both parents together. Pick the closest.'],
+   hjaelp: ['Could your family help you out with money?', ''],
+   boern: ['Do you have children?', ''],
+  },
+  koen: ['Woman', 'Man'], by: ['City or town', 'Countryside'], udd: {ingen: 'No schooling', grundskole: 'Primary school', udskoling: 'Lower secondary', gymnasie: 'High school or vocational', kort_mellem: 'Short or medium higher education', lang: "University (master's)", phd: 'PhD'},
+  hjaelp: [['No', ''], ['A little', 'e.g. help with a deposit'], ['A lot', 'e.g. paid housing or an inheritance coming']], boern: ['Yes', 'No'],
+  ages: ['Under 18', '18–24', '25–34', '35–44', '45–54', '55–64', '65–79', '80+'], yrs: 'years',
+  verdict: [
+   ['You won the lottery of life.', 'Fewer than 1 in 100 people on Earth drew a better ticket than you. Feel free to buy the next round.'],
+   ['Jackpot. Almost.', b => `You're luckier than ${b} in 100 people in the world. Most of it was decided before you could say your own name.`],
+   ['A win on several lines.', 'Clean water, electricity and a safe place to sleep are things you rarely think about. Billions of people think about them every day.'],
+   ['Well above the middle.', "Not the jackpot, but your ticket is no dud. You're carrying more in your backpack than most."],
+   ['Right in the middle of the world.', "You're about halfway among the world's 8 billion people. Half have it easier, half have it harder."],
+   ["You've had the wind against you.", "Many of the things that decide luck have pulled against you. That says something about the world, not about you."],
+   ["The lottery hasn't been fair to you.", "You live with conditions most of the world never has to face. It isn't your fault, and that inequality is exactly what this page is about."],
+  ],
+  fact: {
+   more: x => `The people you're luckier than outnumber everyone living in ${x}.`, rev: (n, x) => `On the other hand, about ${n} people are luckier than you. That's more than everyone in ${x}.`,
+   land: (c, p) => `It's mostly ${c} pulling you up. Your own finances alone would put you in ${p}.`, self: (c, p) => `It's mostly your own finances and education pulling you up. ${c} alone puts you in ${p}.`, even: 'Your country and your own situation pull about equally.',
+   regUp: (r, c, p) => `${r} is one of the better-off parts of ${c}. Average incomes there are about ${p}% above the national average.`,
+   regDown: (r, c, p) => `${r} is one of the poorer parts of ${c}. Average incomes there are about ${p}% below the national average.`,
+   pass: (c, n, w) => `A passport from ${c} opens ${n} countries without a visa in advance. The world's typical passport opens ${w}.`,
+   moved: (g, f, l, t) => `You grew up in ${g}, where your starting point was ${f}. Today, in ${l}, you're ${t}. Moving country takes a lot, and that part isn't luck.`, movedDown: (g, f, l, t) => `You grew up in ${g}, where your starting point was ${f}. Today, in ${l}, you're ${t}.`,
+   up: (f, t) => `You were born in ${f} and have since climbed to ${t}.`, down: (f, t) => `You were born in ${f}. Today you're a little lower, in ${t}.`, same: 'You rank about where the home you grew up in did.', and: 'and', tog: 'combined',
+  },
+  card: {title: 'How lucky am I?', T: 'My luck in the world', L: c => `${c[0].toUpperCase() + c.slice(1)}'s luck`, F: 'My birth luck', ppl: n => `Luckier than about ${n}`, ppl2: 'people', foot1: (l, p) => `Country ${l} · Personal ${p}`, foot2: 'A playful estimate based on open data · How Lucky Are You?'},
+  sum: 'Your summary', sumP: 'Here is what your answers add up to.', again: 'Change my answers', toShare: 'Share my ticket',
+  stext: (v, n, t, c, l) => `${v} I'm luckier than about ${n} people in the world (${t}). ${c} alone gives ${l}. How lucky are you?`,
+ },
+ da: {
+  h1: 'Hvor heldig er du?', intro: 'Se cirka, hvor du ligger blandt verdens 8 milliarder mennesker. Svar på så mange spørgsmål, du vil. Spring alt over, du ikke vil svare på.',
+  privacy: 'Intet af det, du skriver, forlader din browser.', of: 'af verden', est: 'Estimat', estd: 'Estimat · flere tal er estimeret',
+  range: (a, b) => `Et sted mellem ${a} og ${b}. Svar på flere spørgsmål for at snævre det ind.`, rangeTight: 'Stadig en usikkerhed på et par procentpoint.',
+  people: n => `Heldigere end ca. ${n} mennesker`, lg: ['Folk du er heldigere end', 'Usikkerhed', 'Dig', '1 prik ≈ 8 mio. mennesker'],
+  sc: ['Dit lands held', 'Dit personlige held', 'Fødselsheld', c => 'I ' + c], mini: 'Dit held i verden',
+  qof: (i, n) => `Spørgsmål ${i} af ${n}`, back: 'Tilbage', skip: 'Spring over', next: 'Næste', done: 'Se mit resultat', exact: 'Skriv et præcist beløb i stedet', exactAge: 'Skriv din præcise alder',
+  ah: c => 'Sådan klarer ' + c + ' sig', ap: 'Hver bjælke viser, hvor stor en del af verdens befolkning landet ligger over på området. Tilsammen giver de dit lands held.',
+  shh: 'Del dit lod', shp: 'Kortet passer til et Instagram-opslag (4:5). Hold fingeren på billedet, eller højreklik, for at gemme det.', lcol: 'Farve', lshow: 'Vis på kortet',
+  cols: ['Tomatrød', 'Solgul', 'Natsort'], vis: ['Samlet', 'Landets held', 'Fødselsheld'], copy: 'Kopiér tekst', copied: 'Kopieret', copyFail: 'Markér teksten og kopiér selv',
+  f1: '<b>Et legende estimat, ikke en sandhed.</b> Modellen sammenligner dig med verden på 14 områder: indkomst, formue, uddannelse, sundhed, sikkerhed, sikkerhedsnet, basale levevilkår, frihed og retssikkerhed, arbejde, social mobilitet, børn og familie, miljø, rejsefrihed samt klima- og katastroferisiko.',
+  f2: 'Data: Verdensbanken (PIP, regionale data SPID, GDIM, WGI, Women, Business and the Law, uddannelse via Wittgenstein Centre), World Inequality Database, FN, UNODC, UCDP, ILO, WHO/UNICEF, FAO, ITU, V-Dem, EU JRC INFORM, Wikipedia (visumregler, CC BY-SA 4.0) og World Happiness Report (kun vist, tæller ikke med). Seneste tal pr. december 2026. Lande markeret "estimeret" mangler en målt indkomstfordeling eller flere andre tal, som så bygger på lignende lande.',
+  status: (n, p, d) => `${n} lande · ${p} mia. mennesker · data opdateret ${d}`,
+  areas: {sundhed: 'Sundhed og levealder', sikkerhed: 'Sikkerhed', sikkerhedsnet: 'Sikkerhedsnet', basale: 'Basale levevilkår', frihed: 'Frihed og retssikkerhed', uddannelse: 'Uddannelse', arbejde: 'Arbejde', mobilitet: 'Social mobilitet', boern: 'Børn og familie', miljoe: 'Miljø (luft)', rejse: 'Rejsefrihed', klima: 'Klima- og katastroferisiko'},
+  info: {
+   sundhed: r => ['Levealder (50 %) og adgang til basal sundhedspleje (50 %). Hvis du angiver din alder, bruger vi, hvor gammel en på din alder kan forvente at blive.', [`Levealder ved fødsel: ${r.le} år`, `Indeks for adgang til sundhed: ${r.uhc} af 100`], 'FN World Population Prospects, WHO'],
+   sikkerhed: r => ['Drab (45 %), dødsfald i væbnet konflikt de seneste 5 år (30 %) og politisk stabilitet, altså risikoen for uro, kup og politisk vold (25 %).', [`Drab: ${r.homicide} pr. 100.000 om året`, `Konfliktdødsfald: ${r.conflict} pr. 100.000 om året`, `Politisk stabilitet: ${r.stability} (skala ca. −2,5 til +2,5)`], 'UNODC, Uppsala Conflict Data Program, Verdensbanken (WGI)'],
+   sikkerhedsnet: r => ['Andelen af befolkningen, der er dækket af mindst én social ydelse, fx børnepenge, dagpenge, pension eller førtidspension.', [`Dækket: ${r.socprot} % af befolkningen`], 'ILO'],
+   basale: r => ['Rent drikkevand, strøm, nok mad og adgang til internet, en fjerdedel hver. Hvis du siger, om du bor i by eller på landet, bruger vi tallene for det.', [`Sikkert drikkevand: ${r.water} % (by ${r.water_u} %, land ${r.water_r} %)`, `Strøm: ${r.elec} % (by ${r.elec_u} %, land ${r.elec_r} %)`, `Underernærede: ${r.hunger} %`, `Bruger internettet: ${r.internet} %`], 'WHO/UNICEF, Verdensbanken, FAO, ITU'],
+   frihed: r => ['Demokrati og borgerrettigheder (50 %), retssikkerhed (25 %) og fravær af korruption (25 %). For kvinder tæller kvinders juridiske ligestilling også med.', [`Liberalt demokrati: ${r.libdem} (0 til 1)`, `Retssikkerhed: ${r.rule} (0 til 1)`, `Korruption: ${r.corr} (0 til 1, lavere er bedre)`, `Kvinders juridiske rettigheder: ${r.wbl} af 100`], 'V-Dem, Verdensbanken (Women, Business and the Law)'],
+   uddannelse: r => ['Hvor mange års skolegang et barn kan forvente (50 %), justeret for hvor meget de faktisk lærer (50 %). Din egen uddannelse tæller i dit personlige held.', [`Forventede skoleår: ${r.eys}`, `Læringsjusterede skoleår: ${r.lays}`], 'UNDP, Verdensbanken'],
+   arbejde: r => ['Arbejdsløshed (30 %) og andelen, der arbejder uden kontrakt eller rettigheder, fx daglejere og ulønnede familiemedlemmer (70 %). Lav arbejdsløshed i fattige lande dækker ofte over usikkert arbejde, så det tæller mest.', [`Arbejdsløshed: ${r.unemp} %`, `Usikkert arbejde: ${r.vuln} % af de beskæftigede`], 'ILO (via Verdensbanken)'],
+   mobilitet: r => ['Hvor meget forældrenes indkomst afgør børnenes. 0 betyder slet ikke, 1 betyder fuldstændigt. Lavere er bedre.', [`Social arv i indkomst: ${r.ige}`], 'Verdensbanken (GDIM). Estimeret ud fra ulighed, hvor det ikke er målt'],
+   boern: r => ['Hvor mange børn der dør før 5-årsalderen (60 %) og længden af betalt barsel til mor (40 %).', [`Børnedødsfald: ${r.childmort} pr. 1.000 fødte`, `Betalt barsel: ${r.matleave} dage`], 'FN IGME, Verdensbanken'],
+   miljoe: r => ['Luftforurening med fine partikler (PM2,5). WHO anbefaler højst 5.', [`Fine partikler: ${r.pm25} µg/m³`], 'WHO (via Verdensbanken)'],
+   rejse: r => ['Hvor mange af FN’s 193 medlemslande passet giver adgang til uden at søge visum på forhånd (visumfrit, visum ved ankomst eller elektronisk indrejsetilladelse).', [`Åbne lande: ${r.visa}`], 'Optalt fra Wikipedias sider “Visa requirements for … citizens” (CC BY-SA 4.0)'],
+   klima: r => ['Udsathed for naturkatastrofer som oversvømmelser, cykloner, tørke og jordskælv.', [`Udsathed: ${r.hazard} af 10`], 'EU JRC INFORM Risk Index'],
+  },
+  pickReg: 'Vælg en region', sameC: 'Samme land som nu', infoBtn: 'Hvad måler det?', srcL: 'Kilde', estL: '* estimeret (intet nyt tal, så baseret på lignende lande)', happy: (c, v, w) => `Folk i ${c} giver i gennemsnit deres liv ${v} ud af 10 (verden: ca. ${w}). Tæller ikke med i scoren.`,
+  lev: ['Blandt de laveste', 'Under det typiske', 'Typisk', 'Over det typiske', 'Høj', 'Meget høj'], debt: 'Gæld', zero: 'Cirka ingenting',
+  bn: 'mia.', mn: 'mio.', ans: {land: 'Land', grew: 'Voksede op i', region: 'Region', by: 'Bor', alder: 'Alder', koen: 'Køn', inc: 'Indkomst', form: 'Formue', udd: 'Uddannelse', finc: 'Forældres indkomst', fform: 'Forældres formue', hjaelp: 'Familiehjælp', boern: 'Børn'},
+  Q: {
+   land: ['Hvor bor du?', 'Den største enkeltfaktor. Vælg det land, du bor i nu.'],
+   grew: ['Hvor voksede du op?', 'Bruges til det held, du blev født ind i. Er du flyttet som barn eller voksen, så vælg der, hvor du boede det meste af din barndom.'],
+   region: ['Hvilken region bor du i?', 'Valgfrit. I store lande kan livet se meget forskelligt ud fra region til region.'],
+   by: ['Bor du i by eller på landet?', 'I mange lande er vand, strøm og job langt lettere at få i byerne.'],
+   alder: ['Hvor gammel er du?', 'Bruges til, hvor længe du kan forvente at leve, der hvor du bor.'],
+   koen: ['Hvilket køn er du?', 'I nogle lande har kvinder færre rettigheder end mænd.'],
+   inc: ['Cirka hvad tjener du om året efter skat?', 'Vælg det nærmeste. Beløbene er, hvad folk i dit land typisk tjener.'], hh: 'Hvor mange lever af den, dig selv inklusive?',
+   form: ['Hvad er din formue?', 'Opsparing og boligens værdi minus gæld. Vælg det nærmeste.'],
+   udd: ['Hvad er din højeste uddannelse?', ''],
+   finc: ['Hvad tjente dine forældre om året efter skat, da du voksede op?', 'Begge forældre tilsammen, i det land du voksede op i. Vælg det nærmeste.'], fhh: 'Hvor mange boede I hjemme?',
+   fform: ['Hvad var dine forældres formue?', 'Begge forældre tilsammen. Vælg det nærmeste.'],
+   hjaelp: ['Kan din familie hjælpe dig økonomisk?', ''],
+   boern: ['Har du børn?', ''],
+  },
+  koen: ['Kvinde', 'Mand'], by: ['By', 'Landet'], udd: {ingen: 'Ingen skolegang', grundskole: 'Grundskole', udskoling: 'Udskoling (9.–10. klasse)', gymnasie: 'Gymnasie eller erhvervsuddannelse', kort_mellem: 'Kort eller mellemlang videregående', lang: 'Lang videregående (kandidat)', phd: 'Ph.d.'},
+  hjaelp: [['Nej', ''], ['Lidt', 'fx hjælp til depositum'], ['Meget', 'fx betalt bolig eller arv på vej']], boern: ['Ja', 'Nej'],
+  ages: ['Under 18', '18–24', '25–34', '35–44', '45–54', '55–64', '65–79', '80+'], yrs: 'år',
+  verdict: [
+   ['Du har vundet livets lotteri.', 'Færre end 1 ud af 100 mennesker på jorden har trukket et bedre lod end dig. Det er helt i orden at give en omgang.'],
+   ['Jackpot. Næsten.', b => `Du er heldigere end ${b} ud af 100 mennesker i verden. Det meste af det blev afgjort, før du kunne sige dit eget navn.`],
+   ['Gevinst på flere rækker.', 'Rent vand, strøm og et sikkert sted at sove er noget, du sjældent tænker over. Det gør milliarder af andre hver dag.'],
+   ['Pænt over midten.', 'Ikke jackpot, men dit lod er bestemt ikke en nitte. Du har mere med i rygsækken end de fleste.'],
+   ['Lige midt i verden.', 'Du ligger cirka midt blandt verdens 8 milliarder mennesker. Halvdelen har det lettere, halvdelen har det sværere.'],
+   ['Du har haft modvind.', 'Mange af de ting, der afgør held, har trukket imod dig. Det siger noget om verden, ikke om dig.'],
+   ['Lotteriet har ikke været fair mod dig.', 'Du lever under vilkår, som de fleste i verden slipper for. Det er ikke din skyld, og det er præcis den ulighed, siden her handler om.'],
+  ],
+  fact: {
+   more: x => `De mennesker, du er heldigere end, er flere, end der bor i ${x}.`, rev: (n, x) => `Omvendt er ca. ${n} mennesker heldigere end dig. Det er flere, end der bor i ${x}.`,
+   land: (c, p) => `Det er især ${c}, der trækker dig op. Din egen økonomi alene ville give ${p}.`, self: (c, p) => `Det er især din egen økonomi og uddannelse, der trækker dig op. ${c} alene giver ${p}.`, even: 'Dit land og din egen situation trækker nogenlunde lige meget.',
+   regUp: (r, c, p) => `${r} er en af de mere velstående dele af ${c}. Indkomsterne er i gennemsnit ca. ${p} % over landsgennemsnittet.`,
+   regDown: (r, c, p) => `${r} er en af de fattigere dele af ${c}. Indkomsterne er i gennemsnit ca. ${p} % under landsgennemsnittet.`,
+   pass: (c, n, w) => `Et pas fra ${c} åbner ${n} lande uden visum på forhånd. Verdens typiske pas åbner ${w}.`,
+   moved: (g, f, l, t) => `Du voksede op i ${g}, hvor dit udgangspunkt var ${f}. I dag, i ${l}, er du ${t}. At flytte land kræver meget, og den del er ikke held.`, movedDown: (g, f, l, t) => `Du voksede op i ${g}, hvor dit udgangspunkt var ${f}. I dag, i ${l}, er du ${t}.`,
+   up: (f, t) => `Du er født i ${f} og er siden kravlet op til ${t}.`, down: (f, t) => `Du er født i ${f}. I dag ligger du lidt lavere, i ${t}.`, same: 'Du ligger nogenlunde samme sted som det hjem, du voksede op i.', and: 'og', tog: 'tilsammen',
+  },
+  card: {title: 'Hvor heldig er jeg?', T: 'Mit held i verden', L: c => `${c}s held`, F: 'Mit fødselsheld', ppl: n => `Heldigere end ca. ${n}`, ppl2: 'mennesker', foot1: (l, p) => `Landets held ${l} · Personligt ${p}`, foot2: 'Et legende estimat baseret på åbne data · How Lucky Are You?'},
+  sum: 'Din opsummering', sumP: 'Det her er, hvad dine svar giver tilsammen.', again: 'Ret mine svar', toShare: 'Del mit lod',
+  stext: (v, n, t, c, l) => `${v} Jeg er heldigere end ca. ${n} mennesker i verden (${t}). ${c} alene giver ${l}. Hvor heldig er du?`,
+ }
+};
+
+
+const X = {
+ en: {kicker: 'THE BIRTH LOTTERY', h1: '8.1 billion people entered the birth lottery.', lead: 'Spin to see where a random person lands. Then find out where you did.', start: 'Now test your own luck →', spin: 'Spin the lottery', spinAgain: 'Spin again', fine: '2 minutes · no sign-up · nothing is stored',
+  spLab: 'RANDOM DRAW', spPress: 'Press spin to draw a random birth', spWhere: (c, b) => `Born in ${c}${b ? ', ' + b : ''}`, spLike: (n, c) => n >= 4 ? `About 1 in ${n} people on Earth is born in ${c}.` : `More than 1 in 4 people on Earth is born here.`, spLike2: (c, p) => `${c}: about ${p} of the world's people.`, spCount: n => `YOUR SPINS: ${n}`, spAvg: t => `AVERAGE: ${t.toUpperCase()}`, poorer: 'poorer half', richer: 'richer half',
+  welcome: t => `Welcome back. Your last ticket: ${t}.`, cont: 'Continue', fresh: 'Start fresh', mlink: 'How it works', back: '← Back',
+  qof: (i, n) => `QUESTION ${i} OF ${n}`, see: 'See result', update: 'Update my ticket', live: 'YOUR TICKET SO FAR', sharp: ['Rough guess', 'Getting sharper', 'Pretty sharp', 'Sharp'],
+  rLab: 'YOUR TICKET', rWho: (c, a) => `Living in ${c}${a ? ', age ' + a : ''}`, tabs: ['World', c => 'In ' + c, 'Birth luck'], tabLab: ['WORLD', c => c.toUpperCase(), 'BIRTH LUCK'],
+  people: n => `Luckier than ${n} people`, inC: (n, c) => `Luckier than ${n} in ${c}`, birthP: n => `Born luckier than ${n} people`,
+  hAns: 'Your answers', hAnsS: 'Tap to change', more: n => `+ ${n} more for a sharper result`, hWi: 'What if…', hTk: 'Your tickets', hTkS: 'Saved on this device only', keep: 'Keep this ticket', kept: 'Kept',
+  wi: ['…you grew up somewhere else?', '…your parents had been poor?', '…you were the other gender?', '…the lottery chose for you? Spin'], wiName: ['GREW UP ELSEWHERE', 'POOR PARENTS', 'OTHER GENDER'],
+  cantS: "What this can't see", cantP: "Only a few things that can be counted. Not your own health, what you've been through, the people around you or how you feel about your life. Those often matter more than any of this.",
+  toShare: 'Share this ticket', edit: 'Edit answers', over: 'Start over', undo: 'Undo', cleared: 'Started over.', changed: 'Scenario changed. Your previous ticket is kept below.',
+  shh: 'Share your ticket', shp: 'Only your overall result and country are on the card. Never your income or family.', doShare: 'Share image', dl: 'Download', copyLink: 'Copy link to this scenario', copied: 'Link copied', linkNote: "The link contains your answers, so only share it if you're happy with that.",
+  shTxt: "You're looking at someone's shared ticket.", shOwn: 'Test your own luck', me: 'ME', tkCountry: c => c,
+  card: {lab: 'MY TICKET', who: c => `LIVING IN ${c.toUpperCase()}`, ppl: n => `Luckier than ${n} people`, ask: 'What’s your ticket?', site: 'How Lucky Are You?'},
+ },
+ da: {kicker: 'FØDSELSLOTTERIET', h1: '8,1 milliarder mennesker deltog i fødselslotteriet.', lead: 'Drej hjulet og se, hvor et tilfældigt menneske lander. Find så ud af, hvor du landede.', start: 'Test dit eget held →', spin: 'Drej lotteriet', spinAgain: 'Drej igen', fine: '2 minutter · ingen login · intet gemmes',
+  spLab: 'TILFÆLDIG TRÆKNING', spPress: 'Tryk for at trække en tilfældig fødsel', spWhere: (c, b) => `Født i ${c}${b ? ', ' + b : ''}`, spLike: (n, c) => n >= 4 ? `Ca. 1 ud af ${n} mennesker på jorden bliver født i ${c}.` : `Mere end 1 ud af 4 mennesker på jorden bliver født her.`, spLike2: (c, p) => `${c}: ca. ${p} af verdens befolkning.`, spCount: n => `DINE TRÆK: ${n}`, spAvg: t => `GENNEMSNIT: ${t.toUpperCase()}`, poorer: 'fattigste halvdel', richer: 'rigeste halvdel',
+  welcome: t => `Velkommen tilbage. Dit sidste lod: ${t}.`, cont: 'Fortsæt', fresh: 'Start forfra', mlink: 'Sådan virker det', back: '← Tilbage',
+  qof: (i, n) => `SPØRGSMÅL ${i} AF ${n}`, see: 'Se resultat', update: 'Opdatér mit lod', live: 'DIT LOD INDTIL NU', sharp: ['Groft gæt', 'Skarpere', 'Ret skarpt', 'Skarpt'],
+  rLab: 'DIT LOD', rWho: (c, a) => `Bor i ${c}${a ? ', ' + a + ' år' : ''}`, tabs: ['Verden', c => 'I ' + c, 'Fødselsheld'], tabLab: ['VERDEN', c => c.toUpperCase(), 'FØDSELSHELD'],
+  people: n => `Heldigere end ${n} mennesker`, inC: (n, c) => `Heldigere end ${n} i ${c}`, birthP: n => `Født heldigere end ${n} mennesker`,
+  hAns: 'Dine svar', hAnsS: 'Tryk for at ændre', more: n => `+ ${n} mere for et skarpere resultat`, hWi: 'Hvad hvis…', hTk: 'Dine lodder', hTkS: 'Gemmes kun på denne enhed', keep: 'Gem dette lod', kept: 'Gemt',
+  wi: ['…du var vokset op et andet sted?', '…dine forældre havde været fattige?', '…du var det andet køn?', '…lotteriet valgte for dig? Drej'], wiName: ['VOKSET OP ANDETSTEDS', 'FATTIGE FORÆLDRE', 'ANDET KØN'],
+  cantS: 'Det kan vi ikke se', cantP: 'Kun nogle få ting, der kan tælles. Ikke dit eget helbred, hvad du har været igennem, menneskene omkring dig eller hvordan du har det med dit liv. Det betyder ofte mere end alt det her.',
+  toShare: 'Del dette lod', edit: 'Ret svar', over: 'Start forfra', undo: 'Fortryd', cleared: 'Startet forfra.', changed: 'Scenariet er ændret. Dit forrige lod er gemt nedenfor.',
+  shh: 'Del dit lod', shp: 'Kun dit samlede resultat og land står på kortet. Aldrig din indkomst eller familie.', doShare: 'Del billede', dl: 'Download', copyLink: 'Kopiér link til scenariet', copied: 'Link kopieret', linkNote: 'Linket indeholder dine svar, så del det kun, hvis du er tryg ved det.',
+  shTxt: 'Du kigger på en andens delte lod.', shOwn: 'Test dit eget held', me: 'MIG', tkCountry: c => c,
+  card: {lab: 'MIT LOD', who: c => `BOR I ${c.toUpperCase()}`, ppl: n => `Heldigere end ${n} mennesker`, ask: 'Hvad er dit lod?', site: 'How Lucky Are You?'},
+ }
+};
+const T = () => ({...TXT[LANG], x: X[LANG]});
+const loc = () => LANG === 'da' ? 'da-DK' : 'en-US';
+const fmt = (x, d) => x.toLocaleString(loc(), {minimumFractionDigits: d, maximumFractionDigits: d});
+const topTxt = x => { const t = Math.max(0.1, 100 - x); return 'top ' + (t < 10 ? fmt(t, 1) : fmt(Math.round(t), 0)) + (LANG === 'da' ? ' %' : '%'); };
+const pplTxt = r => { const n = r / 100 * D.world; return n >= 1e9 ? fmt(n / 1e9, 1) + ' ' + T().bn : fmt(Math.round(n / 1e6), 0) + ' ' + T().mn; };
+const THE = new Set(['US', 'GB', 'NL', 'PH', 'AE', 'CD', 'CF', 'DO', 'BS', 'GM', 'KM', 'MV', 'SB', 'MH']);
+const cname = c => LANG === 'da' ? c.n : (THE.has(c.a2) ? 'the ' : '') + c.ne;
+const cnameCap = c => { const s = cname(c); return s[0].toUpperCase() + s.slice(1); };
+function money(v, cur) {
+  try { return new Intl.NumberFormat(loc(), {style: 'currency', currency: cur, maximumSignificantDigits: 2}).format(v); }
+  catch (e) { return fmt(Number(v.toPrecision(2)), 0) + ' ' + cur; }
+}
+
+/* ---------- model (same as the Python v0.2 model) ---------- */
+const interp = (arr, p) => { p = Math.min(100, Math.max(1, p)); const i = Math.floor(p) - 1, f = p - Math.floor(p); return i >= 99 ? arr[99] : arr[i] + (arr[i + 1] - arr[i]) * f; };
+const rankCdf = (cdf, x) => { x = Math.min(100, Math.max(0, x)) * 10; const i = Math.floor(x), f = x - i; return 100 * (i >= 1000 ? cdf[1000] : cdf[i] + (cdf[i + 1] - cdf[i]) * f); };
+function pctFrom(arr, v, log) {
+  if (v <= arr[0]) return 1; if (v >= arr[99]) return 100;
+  let i = 0; while (arr[i + 1] < v) i++;
+  const a = log ? Math.log(Math.max(arr[i], 1e-3)) : arr[i], b = log ? Math.log(arr[i + 1]) : arr[i + 1], x = log ? Math.log(v) : v;
+  return 1 + i + (b === a ? 0 : (x - a) / (b - a));
+}
+function ageHealth(c, age) {
+  const A = D.ages; if (age == null) return c.a.sundhed;
+  if (age <= A[0]) return c.sa[0]; if (age >= A[A.length - 1]) return c.sa[A.length - 1];
+  let i = 0; while (A[i + 1] < age) i++;
+  return c.sa[i] + (c.sa[i + 1] - c.sa[i]) * (age - A[i]) / (A[i + 1] - A[i]);
+}
+function regOf(c, name) { return name && c.reg ? c.reg.list.find(r => r.n === name) : null; }
+function areaVal(c, a, koen, age, by, reg) {
+  if (a === 'basale' && reg && reg.bas != null) return Math.max(0, Math.min(100, reg.bas + (by ? c.by[by] - c.a.basale : 0)));
+  if (a === 'uddannelse' && reg && reg.udd != null) return reg.udd;
+  if (a === 'basale' && by) return c.by[by];
+  if (a === 'sundhed') { let v = ageHealth(c, age); if (koen === 'kvinde') v += c.af.sundhed - c.a.sundhed; if (koen === 'mand') v += c.am.sundhed - c.a.sundhed; return Math.max(0, Math.min(100, v)); }
+  if (koen === 'kvinde' && c.af[a] !== undefined) return c.af[a];
+  return c.a[a];
+}
+function landScore(c, koen, kids, age, by, reg) { let s = 0, t = 0; for (const a of D.landAreas) { let w = D.W[a]; if (a === 'boern' && kids) w *= 2; s += w * areaVal(c, a, koen, age, by, reg); t += w; } return s / t; }
+const pers = (so, sf, edu) => (D.W.oek * so + D.W.form * sf + D.W.uddannelse * edu) / (D.W.oek + D.W.form + D.W.uddannelse);
+const incPct = (c, perPersonYear) => pctFrom(c.inc, perPersonYear / c.ppp / D.usInfl / 365, true);
+const formPct = (c, perAdult) => pctFrom(c.form, perAdult / c.ppp, false);
+const incAt = (c, p) => interp(c.inc, p) * 365 * D.usInfl * c.ppp;   // local currency per person per year
+const formAt = (c, p) => interp(c.form, p) * c.ppp;                  // local currency per adult
+
+const grewC = () => (S.grew && C[S.grew]) || C[S.land];
+function compute() {
+  const c = C[S.land], cg = grewC(), moved = cg !== c;
+  const incP = S.incP ?? (S.ind != null ? incPct(c, S.ind / S.hh) : null);
+  const formP = S.formP ?? (S.form != null ? formPct(c, S.form) : null);
+  const fIncP = S.findP ?? (S.find != null ? incPct(cg, S.find / S.fhh) : null);
+  const fFormP = S.fformP ?? (S.fform != null ? formPct(cg, S.fform / 2) : null);
+  const fam = [fIncP, fFormP].filter(v => v != null);
+  const pfam = fam.length ? fam.reduce((a, b) => a + b) / fam.length : null;
+  const pfamHere = moved ? null : pfam;   // forældres placering i et andet land siger ikke noget paalideligt om din placering her
+  const r = c.ige;
+  const reg = regOf(c, S.region), rshift = reg ? reg.inc - 50 : 0;
+  const urb = (S.by ? c.ur[S.by === 'by' ? 0 : 1] - 50 : 0) + rshift;   // by/land flytter et ukendt indkomstgaet (kun hvor Verdensbanken har opdelte tal)
+  const spread = k => { if (k != null) return [k, k, k]; if (pfamHere != null) { const m = 50 + r * (pfamHere - 50) + urb / 2, h = 40 * Math.sqrt(1 - Math.min(r, .95) ** 2); return [Math.max(1, m - h), m, Math.min(100, m + h)]; } return [Math.max(1, 10 + urb), 50 + urb, Math.min(100, 90 + urb)]; };
+  const b = {nej: 0, lidt: .2, meget: .5}[S.hjaelp] || 0;
+  const L = landScore(c, S.koen, S.boern === 'ja', S.alder, S.by, reg), L0 = landScore(cg, S.koen, false, 0, null);
+  const pi = spread(incP), pf = spread(formP), o = {P: [], T: []};
+  for (let k = 0; k < 3; k++) {
+    let a = pi[k], f = pf[k];
+    if (pfamHere != null && b) { a = Math.max(a, (1 - b) * a + b * pfamHere); f = Math.max(f, (1 - b) * f + b * (fFormP ?? pfamHere)); }
+    const edu = S.udd ? D.eduPct[S.udd] : interp(c.edu, a);
+    const Ps = pers(interp(c.so, a), interp(c.sf, f), edu);
+    o.P.push(rankCdf(D.cdf.P, Ps)); o.T.push(rankCdf(D.cdf.T, .5 * L + .5 * Ps));
+    if (k === 1) { const La = landScore(c, '', false, null, null), Tu = .5 * L + .5 * Ps; let below = 0; for (let g = 0; g < 100; g++) { const Tg = .5 * La + .5 * pers(c.so[g], c.sf[g], c.edu[g]); below += Tg < Tu ? 1 : Tg === Tu ? .5 : 0; } o.E = below; }
+  }
+  const fi = pfam == null ? [10, 50, 90] : [pfam, pfam, pfam], ff = pfam == null ? [10, 50, 90] : Array(3).fill(fFormP ?? pfam);
+  o.F = fi.map((v, k) => rankCdf(D.cdf.T, .5 * L0 + .5 * pers(interp(cg.so, v), interp(cg.sf, ff[k]), interp(cg.edu, v))));
+  o.moved = moved;
+  o.L = rankCdf(D.cdf.L, L); o.T.sort((x, y) => x - y); o.P.sort((x, y) => x - y);
+  return o;
+}
+
+
+
+/* ---------- questions ---------- */
+const PCTS = [10, 25, 50, 75, 90, 99];
+const AGES = [14, 21, 30, 40, 50, 60, 72, 85];
+const QS = ['land', 'grew', 'region', 'by', 'alder', 'koen', 'inc', 'form', 'udd', 'finc', 'fform', 'hjaelp', 'boern'];
+const answered = q => ({land: S.land, grew: S.grew, region: S.region, by: S.by, alder: S.alder, koen: S.koen, inc: S.incP ?? S.ind, form: S.formP ?? S.form, udd: S.udd, finc: S.findP ?? S.find, fform: S.fformP ?? S.fform, hjaelp: S.hjaelp, boern: S.boern})[q] != null;
+const esc = s => String(s).replace(/[&<>"']/g, m => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[m]);
+const opt = (val, label, small, on) => `<button type="button" class="opt" data-v="${esc(val)}" aria-pressed="${on}">${esc(label)}${small ? `<small>${esc(small)}</small>` : ''}</button>`;
+function amountOpts(kind) {
+  const t = T(), c = (kind === 'finc' || kind === 'fform') ? grewC() : C[S.land];
+  return PCTS.map((p, i) => {
+    let v = kind === 'inc' ? incAt(c, p) * S.hh : kind === 'finc' ? incAt(c, p) * S.fhh : kind === 'form' ? formAt(c, p) : formAt(c, p) * 2;
+    const label = (kind === 'form' || kind === 'fform') && v < 0 ? t.debt : (kind === 'form' || kind === 'fform') && Math.abs(v) < incAt(c, 50) * .05 ? t.zero : money(v, c.cur);
+    const cur = {inc: S.incP, form: S.formP, finc: S.findP, fform: S.fformP}[kind];
+    return opt(p, label, t.lev[i], cur === p);
+  }).join('');
+}
+function stepper(id, val, min, max) { return `<span class="step"><button type="button" data-step="${id}" data-d="-1" aria-label="−">−</button><b>${val}${val >= max ? '+' : ''}</b><button type="button" data-step="${id}" data-d="1" aria-label="+">+</button></span>`; }
+function exactBox(kind, unit) {
+  const val = {inc: S.ind, form: S.form, finc: S.find, fform: S.fform, alder: S.alder}[kind];
+  const open = val != null ? ' open' : '';
+  return `<details class="exact"${open}><summary>${esc(kind === 'alder' ? T().exactAge : T().exact)}</summary><div class="row"><input id="ex" type="number" inputmode="numeric" value="${val ?? ''}" aria-label="${esc(T().exact)}"><span>${esc(unit)}</span></div></details>`;
+}
+
+
+function verdict(top) {
+  const V = T().verdict, i = top <= 1 ? 0 : top <= 5 ? 1 : top <= 15 ? 2 : top <= 35 ? 3 : top <= 65 ? 4 : top <= 85 ? 5 : 6;
+  const tx = V[i][1]; return [V[i][0], typeof tx === 'function' ? tx(Math.round(100 - top)) : tx];
+}
+const used = [];
+function peopleLike(n, skip = []) {
+  const list = D.countries.filter(c => c.pop >= n * 0.04 && c.pop <= n && !skip.includes(c.c)).sort((a, b) => b.pop - a.pop), picked = []; let sum = 0;
+  for (const c of list) { if (sum + c.pop <= n) { picked.push(cname(c)); used.push(c.c); sum += c.pop; } if (picked.length === 3) break; }
+  if (!picked.length) return null; const f = T().fact;
+  return picked.length === 1 ? picked[0] : `${picked.slice(0, -1).join(', ')} ${f.and} ${picked[picked.length - 1]} ${f.tog}`;
+}
+function facts(o, c) {
+  const f = T().fact, out = [], N = o.T[1] / 100 * D.world, M = D.world - N;
+  used.length = 0;
+  const a = peopleLike(N); if (a && N > 5e6) out.push(f.more(a));
+  const b = peopleLike(M, used.slice()); if (b && M > 5e6) out.push(f.rev(pplTxt(100 - o.T[1]), b));
+  const d = o.L - o.P[1];
+  out.push(d > 12 ? f.land(cname(c), topTxt(o.P[1])) : d < -12 ? f.self(cname(c), topTxt(o.L)) : f.even);
+  const rg = regOf(c, S.region);
+  if (rg && rg.ratio >= 1.15) out.push(f.regUp(rg.n, cname(c), Math.round((rg.ratio - 1) * 100)));
+  if (rg && rg.ratio <= 0.87) out.push(f.regDown(rg.n, cname(c), Math.round((1 - rg.ratio) * 100)));
+  if (c.raw.visa != null) out.push(f.pass(cname(c), c.raw.visa, D.medVisa));
+  if (c.raw.happy != null) out.push(T().happy(cname(c), fmt(c.raw.happy, 1), fmt(D.happyW, 1)));
+  const hasFam = (S.findP ?? S.find ?? S.fformP ?? S.fform) != null, hasOwn = (S.incP ?? S.ind ?? S.formP ?? S.form) != null;
+  if (o.moved) { const g = cname(grewC()), x = o.T[1] - o.F[1]; out.push((x > 3 ? f.moved : f.movedDown)(g, topTxt(o.F[1]), cname(c), topTxt(o.T[1]))); }
+  else if (hasFam && hasOwn) { const x = o.T[1] - o.F[1]; out.push(x > 3 ? f.up(topTxt(o.F[1]), topTxt(o.T[1])) : x < -3 ? f.down(topTxt(o.F[1]), topTxt(o.T[1])) : f.same); }
+  return out;
+}
+
+
+/* ---------- views ---------- */
+function show(v) {
+  view = v;
+  for (const [id, k] of [['vHome', 'home'], ['vQuiz', 'quiz'], ['vRes', 'result'], ['vMethod', 'method']]) $(id).hidden = k !== v;
+  window.scrollTo({top: 0});
+  if (v === 'quiz') renderQ();
+  if (v === 'result') renderResult();
+  if (v === 'home') renderHome();
+}
+let toastTimer = null;
+function toast(msg, label, fn) {
+  $('toastT').textContent = msg; $('toastB').textContent = label || ''; $('toastB').hidden = !label; $('toast').hidden = false;
+  $('toastB').onclick = () => { $('toast').hidden = true; fn && fn(); };
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 6000);
+}
+function save() { if (sharedView) return; try { localStorage.setItem('hlay3', JSON.stringify(S)); } catch (e) {} }
+const snapshot = () => JSON.parse(JSON.stringify(S));
+const nAnswered = () => QS.filter(answered).length;
+const serial = () => { let h = 7; const s = JSON.stringify(S); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9999991; return String(h).padStart(7, '0').replace(/(\d)(\d{3})(\d{3})/, '$1 $2 $3'); };
+
+/* ---------- globe ---------- */
+let WORLD = null, rot = [-10, -30], rotTo = null, hi = null;
+async function loadWorld() {
+  if (WORLD || !window.d3 || !window.topojson) return;
+  try { const tj = await (await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')).json(); WORLD = topojson.feature(tj, tj.objects.countries).features; drawGlobes(); } catch (e) {}
+}
+function drawGlobe(svg, rotation, hiNum) {
+  if (!WORLD) return;
+  const P = d3.geoOrthographic().rotate(rotation).translate([250, 250]).scale(238).clipAngle(90), path = d3.geoPath(P), grat = d3.geoGraticule10();
+  let s = `<circle cx="250" cy="250" r="238" fill="#172A55"/><path d="${path(grat)}" fill="none" stroke="#21366A" stroke-width="1"/>`;
+  let land = '', hit = '';
+  for (const f of WORLD) { const d = path(f); if (!d) continue; if (f.id === hiNum) hit = d; else land += d; }
+  s += `<path d="${land}" fill="#2E4577" stroke="#172A55" stroke-width=".7"/>`;
+  if (hit) s += `<path d="${hit}" fill="#E9B949" stroke="#F6D88A" stroke-width="1"/>`;
+  s += `<circle cx="250" cy="250" r="238" fill="none" stroke="#3A5288" stroke-width="2"/>`;
+  svg.innerHTML = s;
+}
+function centroidRot(num) { const f = WORLD && WORLD.find(x => x.id === num); if (!f) return null; const [lo, la] = d3.geoCentroid(f); return [-lo, -Math.max(-50, Math.min(50, la))]; }
+function drawGlobes() {
+  if (!WORLD) return;
+  drawGlobe($('globe'), rot, hi);
+  if (S.land) { const n = NUM[S.land], r = centroidRot(n) || [0, 0]; drawGlobe($('rGlobe'), r, n); }
+}
+function spinTo(num) {
+  if (!WORLD) return; const target = centroidRot(num); if (!target) return;
+  const from = rot.slice(), dLon = ((target[0] - from[0] + 540) % 360) - 180 + 360, t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1400;
+  hi = null;
+  const tick = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); rot = [from[0] + dLon * e, from[1] + (target[1] - from[1]) * e]; if (k >= 1) hi = num; drawGlobe($('globe'), rot, hi); if (k < 1) requestAnimationFrame(tick); else revealSpin(); };
+  requestAnimationFrame(tick);
+}
+
+/* ---------- home + spin ---------- */
+let spins = []; try { spins = JSON.parse(localStorage.getItem('hlay-spins')) || []; } catch (e) {}
+let pending = null;
+function drawSpin() {
+  let r = Math.random() * D.world, c = D.countries[0];
+  for (const x of D.countries) { r -= x.pop; if (r <= 0) { c = x; break; } }
+  const p = 1 + Math.floor(Math.random() * 100);
+  const La = landScore(c, '', false, null, null), Tv = .5 * La + .5 * pers(c.so[p - 1], c.sf[p - 1], c.edu[p - 1]);
+  return {c: c.c, p, top: rankCdf(D.cdf.T, Tv)};
+}
+function doSpin() {
+  pending = drawSpin(); spins.push({c: pending.c, top: pending.top}); spins = spins.slice(-200);
+  try { localStorage.setItem('hlay-spins', JSON.stringify(spins)); } catch (e) {}
+  $('spWhere').textContent = '…'; $('spTop').textContent = '···'; $('spLike').textContent = '';
+  if (WORLD) spinTo(NUM[pending.c]); else revealSpin();
+}
+function revealSpin() {
+  const t = T(), x = t.x;
+  if (!pending) { $('spWhere').textContent = x.spPress; $('spTop').textContent = 'TOP ?%'; $('spLike').textContent = ''; }
+  else { const c = C[pending.c]; $('spWhere').textContent = x.spWhere(cname(c), pending.p <= 50 ? x.poorer : x.richer); $('spTop').textContent = topTxt(pending.top).toUpperCase();
+    const n = Math.round(D.world / c.pop); $('spLike').textContent = n <= 60 ? x.spLike(n, cname(c)) : x.spLike2(cnameCap(c), fmt(c.pop / D.world * 100, c.pop / D.world < .001 ? 2 : 1) + (LANG === 'da' ? ' %' : '%'));
+    $('spNo').textContent = 'No. ' + String(Math.round(pending.top * 99871) % 9999999).padStart(7, '0').replace(/(\d)(\d{3})(\d{3})/, '$1 $2 $3'); }
+  $('spCount').textContent = x.spCount(spins.length);
+  $('spAvg').textContent = spins.length ? x.spAvg(topTxt(spins.reduce((s, v) => s + v.top, 0) / spins.length)) : '';
+  $('spinTxt').textContent = spins.length ? x.spinAgain : x.spin;
+}
+function renderHome() {
+  const x = T().x, has = !sharedView && S.land && nAnswered() > 1;
+  $('welcome').hidden = !has;
+  if (has) { const o = compute(); $('wTxt').textContent = x.welcome(topTxt(o.T[1])); }
+  revealSpin(); drawGlobes();
+}
+
+/* ---------- quiz ---------- */
+const SEE = () => editMode ? T().x.update : T().x.see;
+function chipList(target, cur) {
+  const t = T();
+  return QS.filter(answered).filter(q => q !== 'region' || C[S.land].reg).map(q => `<button type="button" class="chip" data-go="${q}"${q === cur ? ' style="border-color:var(--gold)"' : ''}>${esc(target === 'r' && q === 'land' ? cnameCap(C[S.land]) : (q === 'land' ? cnameCap(C[S.land]) : t.ans[q] + ': ' + ansText(q)))} ✎</button>`).join('');
+}
+function renderQ() {
+  if (QS[step] === 'region' && !C[S.land].reg) { step = Math.max(0, Math.min(QS.length - 1, step + navDir)); }
+  const t = T(), x = t.x, q = QS[step], c = C[S.land], qt = t.Q[q];
+  $('qOf').textContent = x.qof(step + 1, QS.length); $('qSee').textContent = SEE();
+  $('qSeg').innerHTML = QS.map((k, i) => `<i class="${i === step ? 'now' : answered(k) ? 'done' : ''}"></i>`).join('');
+  $('qChips').innerHTML = chipList('q', q);
+  let body = '';
+  if (q === 'land') body = `<select class="bigsel" id="landsel" aria-label="${esc(qt[0])}">${D.countries.slice().sort((a, b) => cname(a).localeCompare(cname(b), loc())).map(o => `<option value="${o.c}"${o.c === S.land ? ' selected' : ''}>${esc(cnameCap(o))}</option>`).join('')}</select>`;
+  if (q === 'grew') body = `<select class="bigsel" id="grewsel" aria-label="${esc(qt[0])}"><option value="">${esc(t.sameC)} (${esc(cnameCap(c))})</option>${D.countries.filter(o => o.c !== S.land).sort((a, b) => cname(a).localeCompare(cname(b), loc())).map(o => `<option value="${o.c}"${o.c === S.grew ? ' selected' : ''}>${esc(cnameCap(o))}</option>`).join('')}</select>`;
+  if (q === 'region') body = `<select class="bigsel" id="regsel" aria-label="${esc(qt[0])}"><option value="">${esc(t.pickReg)}</option>${c.reg.list.map(r => `<option${r.n === S.region ? ' selected' : ''}>${esc(r.n)}</option>`).join('')}</select>`;
+  if (q === 'by') body = `<div class="opts">${opt('by', t.by[0], '', S.by === 'by')}${opt('land', t.by[1], '', S.by === 'land')}</div>`;
+  if (q === 'alder') body = `<div class="opts">${t.ages.map((l, i) => opt(AGES[i], l, '', S.alder === AGES[i])).join('')}</div>${exactBox('alder', t.yrs)}`;
+  if (q === 'koen') body = `<div class="opts">${opt('kvinde', t.koen[0], '', S.koen === 'kvinde')}${opt('mand', t.koen[1], '', S.koen === 'mand')}</div>`;
+  if (q === 'inc') body = `<div class="sub">${esc(t.Q.hh)} ${stepper('hh', S.hh, 1, 8)}</div><div class="opts">${amountOpts('inc')}</div>${exactBox('inc', c.cur)}`;
+  if (q === 'form') body = `<div class="opts">${amountOpts('form')}</div>${exactBox('form', c.cur)}`;
+  if (q === 'udd') body = `<div class="opts">${Object.entries(t.udd).map(([k, l]) => opt(k, l, '', S.udd === k)).join('')}</div>`;
+  if (q === 'finc') body = `<div class="sub">${esc(t.Q.fhh)} ${stepper('fhh', S.fhh, 2, 10)}</div><div class="opts">${amountOpts('finc')}</div>${exactBox('finc', grewC().cur)}`;
+  if (q === 'fform') body = `<div class="opts">${amountOpts('fform')}</div>${exactBox('fform', grewC().cur)}`;
+  if (q === 'hjaelp') body = `<div class="opts">${['nej', 'lidt', 'meget'].map((k, i) => opt(k, t.hjaelp[i][0], t.hjaelp[i][1], S.hjaelp === k)).join('')}</div>`;
+  if (q === 'boern') body = `<div class="opts">${opt('ja', t.boern[0], '', S.boern === 'ja')}${opt('nej', t.boern[1], '', S.boern === 'nej')}</div>`;
+  const last = step === QS.length - 1;
+  $('q').innerHTML = `<h2>${esc(qt[0])}</h2>${qt[1] ? `<p class="help">${esc(qt[1])}</p>` : '<div style="height:16px"></div>'}${body}
+    <div class="qnav">${q !== 'land' ? `<button type="button" class="btn" id="skip">${esc(t.skip)}</button>` : ''}<button type="button" class="btn gold" id="next">${esc(last ? SEE() : t.next)}</button></div>`;
+  renderLive();
+}
+function renderLive() {
+  const t = T(), x = t.x, o = compute(), tight = Math.abs(o.T[2] - o.T[0]) < .3;
+  const lo = Math.max(0.1, 100 - o.T[2]), hi2 = Math.max(0.1, 100 - o.T[0]);
+  const range = tight ? topTxt(o.T[1]).toUpperCase() : `TOP ${fmt(Math.round(lo), 0)}–${fmt(Math.round(hi2), 0)}${LANG === 'da' ? ' %' : '%'}`;
+  const share = nAnswered() / QS.length, sh = x.sharp[Math.min(3, Math.floor(share * 4))];
+  $('lvTop').textContent = range; $('stTop').textContent = range; $('lvRange').textContent = t.people(pplTxt(o.T[1]));
+  $('lvLand').textContent = cname(C[S.land]).toUpperCase(); $('lvSharp').textContent = sh; $('stSharp').textContent = sh;
+  $('lvBar').style.width = $('stBar').style.width = Math.round(share * 100) + '%';
+}
+function nextStep() { if (step >= QS.length - 1) return finish(); step++; renderQ(); focusQ(); }
+function finish() { editMode = false; show('result'); }
+function focusQ() { const h = $('q').querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({preventScroll: true}); } window.scrollTo({top: 0}); }
+function ansText(q) {
+  const t = T(), c = C[S.land], pctLabel = p => t.lev[PCTS.indexOf(p)] ?? '';
+  switch (q) {
+    case 'land': return cnameCap(c); case 'grew': return cnameCap(C[S.grew]); case 'region': return S.region;
+    case 'by': return t.by[S.by === 'by' ? 0 : 1]; case 'alder': return S.alder + ' ' + t.yrs; case 'koen': return t.koen[S.koen === 'kvinde' ? 0 : 1];
+    case 'inc': return S.incP != null ? pctLabel(S.incP) : money(S.ind, c.cur); case 'form': return S.formP != null ? pctLabel(S.formP) : money(S.form, c.cur);
+    case 'udd': return t.udd[S.udd]; case 'finc': return S.findP != null ? pctLabel(S.findP) : money(S.find, grewC().cur);
+    case 'fform': return S.fformP != null ? pctLabel(S.fformP) : money(S.fform, grewC().cur);
+    case 'hjaelp': return t.hjaelp[['nej', 'lidt', 'meget'].indexOf(S.hjaelp)][0]; case 'boern': return t.boern[S.boern === 'ja' ? 0 : 1];
+  }
+}
+let navDir = 1;
+function choose(v) {
+  const q = QS[step], n = Number(v);
+  if (q === 'by') S.by = v; if (q === 'alder') S.alder = n; if (q === 'koen') S.koen = v;
+  if (q === 'inc') { S.incP = n; S.ind = null; } if (q === 'form') { S.formP = n; S.form = null; } if (q === 'udd') S.udd = v;
+  if (q === 'finc') { S.findP = n; S.find = null; } if (q === 'fform') { S.fformP = n; S.fform = null; }
+  if (q === 'hjaelp') S.hjaelp = v; if (q === 'boern') S.boern = v;
+  touched(); renderQ();
+  setTimeout(() => { if (view === 'quiz' && QS[step] === q) { navDir = 1; editMode ? finish() : nextStep(); } }, 260);
+}
+function skip() {
+  const q = QS[step];
+  const clear = {grew: ['grew'], region: ['region'], by: ['by'], alder: ['alder'], koen: ['koen'], inc: ['incP', 'ind'], form: ['formP', 'form'], udd: ['udd'], finc: ['findP', 'find'], fform: ['fformP', 'fform'], hjaelp: ['hjaelp'], boern: ['boern']}[q] || [];
+  for (const k of clear) S[k] = null; touched(); navDir = 1; nextStep();
+}
+function touched() { if (sharedView) { sharedView = false; $('sharedBar').hidden = true; } save(); }
+function goStep(q) { step = QS.indexOf(q); navDir = 1; show('quiz'); }
+$('q').addEventListener('click', e => {
+  const o = e.target.closest('.opt'); if (o) return choose(o.dataset.v);
+  const st = e.target.closest('[data-step]');
+  if (st) { const k = st.dataset.step, d = Number(st.dataset.d), [mn, mx] = k === 'hh' ? [1, 8] : [2, 10]; S[k] = Math.min(mx, Math.max(mn, S[k] + d)); touched(); renderQ(); return; }
+  if (e.target.id === 'skip') skip();
+  if (e.target.id === 'next') { navDir = 1; nextStep(); }
+});
+$('q').addEventListener('change', e => {
+  if (e.target.id === 'landsel') { S.land = e.target.value; S.region = null; if (S.grew === S.land) S.grew = null; touched(); drawGlobes(); renderQ(); return; }
+  if (e.target.id === 'grewsel') { S.grew = e.target.value || null; touched(); renderQ(); setTimeout(() => { if (QS[step] === 'grew') nextStep(); }, 260); return; }
+  if (e.target.id === 'regsel') { S.region = e.target.value || null; touched(); renderQ(); setTimeout(() => { if (QS[step] === 'region' && S.region) nextStep(); }, 260); }
+});
+$('q').addEventListener('input', e => {
+  if (e.target.id !== 'ex') return;
+  const v = e.target.value.trim() === '' ? null : Number(e.target.value), q = QS[step];
+  if (q === 'alder') S.alder = v; if (q === 'inc') { S.ind = v; S.incP = null; } if (q === 'form') { S.form = v; S.formP = null; }
+  if (q === 'finc') { S.find = v; S.findP = null; } if (q === 'fform') { S.fform = v; S.fformP = null; }
+  touched(); renderLive(); for (const b of $('q').querySelectorAll('.opt')) b.setAttribute('aria-pressed', 'false');
+});
+$('qBack').addEventListener('click', () => { if (step === 0 || editMode) { editMode ? finish() : show('home'); return; } navDir = -1; step--; if (QS[step] === 'region' && !C[S.land].reg) step--; renderQ(); focusQ(); });
+$('qSee').addEventListener('click', finish);
+$('qChips').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { step = QS.indexOf(b.dataset.go); renderQ(); focusQ(); } });
+
+/* ---------- result ---------- */
+let last = null, lastV = '';
+function drawDots(val, lo, hi3) {
+  const me = Math.min(999, Math.round(val * 10)); let s = '';
+  for (let i = 0; i < 1000; i++) { if (i === me) continue; const x = 5 + (i % 40) * 10, y = 5 + (24 - Math.floor(i / 40)) * 10; s += `<circle cx="${x}" cy="${y}" r="3.6" fill="${i < lo * 10 ? '#F3EAD7' : i <= hi3 * 10 ? '#E9B949' : '#23365F'}"/>`; }
+  s += `<circle cx="${5 + (me % 40) * 10}" cy="${5 + (24 - Math.floor(me / 40)) * 10}" r="7" fill="#C8392B" stroke="#0F1B36" stroke-width="2"/>`;
+  $('dots').innerHTML = s;
+}
+function renderResult() {
+  if (!D || !S.land) return;
+  const t = T(), x = t.x, c = C[S.land], o = compute(); last = o;
+  const tight = Math.abs(o.T[2] - o.T[0]) < .3;
+  const V = verdict(Math.max(0.1, 100 - o.T[1])); lastV = V[0];
+  const vals = {T: [o.T[1], o.T[0], o.T[2]], E: [o.E, o.E, o.E], F: [o.F[1], o.F[0], o.F[2]]}[tab];
+  $('rLab').textContent = x.rLab; $('rNo').textContent = 'No. ' + serial();
+  $('rWho').textContent = x.rWho(cnameCap(c), S.alder);
+  $('rTop').textContent = topTxt(vals[0]).toUpperCase();
+  $('rRange').textContent = tab === 'T' ? (tight ? t.rangeTight : t.range(topTxt(o.T[2]), topTxt(o.T[0]))) : tab === 'F' ? (o.moved ? cnameCap(grewC()) : '') : '';
+  $('rPeople').innerHTML = esc(tab === 'T' ? x.people(pplTxt(o.T[1])) : tab === 'E' ? x.inC(fmt(Math.round(o.E), 0) + (LANG === 'da' ? ' %' : '%'), cname(c)) : x.birthP(pplTxt(o.F[1])));
+  $('rTab').textContent = [x.tabLab[0], x.tabLab[1](cname(c)), x.tabLab[2]][['T', 'E', 'F'].indexOf(tab)];
+  $('tb2').textContent = x.tabs[1](cname(c));
+  for (const b of $('tabs').querySelectorAll('button')) b.setAttribute('aria-selected', String(b.dataset.t === tab));
+  $('verdict').textContent = V[0]; $('vtext').textContent = V[1];
+  drawDots(vals[0], tab === 'T' ? o.T[0] : vals[0], tab === 'T' ? o.T[2] : vals[0]);
+  $('sL').textContent = topTxt(o.L); $('sP').textContent = topTxt(o.P[1]); $('sF').textContent = topTxt(o.F[1]); $('sE').textContent = topTxt(o.E); $('sEl').textContent = t.sc[3](cname(c));
+  const nMiss = QS.filter(q => !answered(q) && (q !== 'region' || c.reg)).length;
+  $('rChips').innerHTML = chipList('r') + (nMiss ? `<button type="button" class="chip more" data-go="${QS.find(q => !answered(q) && (q !== 'region' || c.reg))}">${esc(x.more(nMiss))}</button>` : '');
+  $('whatif').innerHTML = x.wi.map((w, i) => `<button type="button" data-w="${i}"${i === 3 ? ' class="spinw"' : ''}>${esc(w)}</button>`).join('');
+  renderStack();
+  $('facts').replaceChildren(...facts(o, c).map(f => { const li = document.createElement('li'); li.textContent = f; return li; }));
+  $('ah').textContent = t.ah(cname(c));
+  const r = {}; for (const [k, v] of Object.entries(c.raw)) r[k] = v == null ? '–' : fmt(v, Math.abs(v) < 10 && !Number.isInteger(v) ? (Math.abs(v) < 1 ? 2 : 1) : 0) + (c.imp.includes(k) ? '*' : '');
+  const anyEst = a => t.info[a](r)[1].some(l => l.includes('*'));
+  $('rows').innerHTML = D.landAreas.map(a => { const v = areaVal(c, a, S.koen, S.alder, S.by, regOf(c, S.region)), [txt, lines, src] = t.info[a](r), open = openInfo.has(a);
+    return `<div class="ar"><div class="arow"><span class="an">${esc(t.areas[a])} <button type="button" class="ib" data-i="${a}" aria-expanded="${open}" aria-label="${esc(t.infoBtn)}">i</button></span><span class="tr"><b style="width:${v}%"></b></span><em>${Math.round(v)}</em></div>
+    <div class="info"${open ? '' : ' hidden'}><p>${esc(txt)}</p><ul>${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul><p class="src">${esc(t.srcL)}: ${esc(src)}${anyEst(a) ? '<br>' + esc(t.estL) : ''}</p></div></div>`; }).join('');
+  drawGlobes(); renderCard();
+}
+const openInfo = new Set();
+$('rows').addEventListener('click', e => { const b = e.target.closest('.ib'); if (!b) return; const a = b.dataset.i; openInfo.has(a) ? openInfo.delete(a) : openInfo.add(a); b.closest('.ar').querySelector('.info').hidden = !openInfo.has(a); b.setAttribute('aria-expanded', String(openInfo.has(a))); });
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; renderResult(); } });
+$('rChips').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { editMode = !b.classList.contains('more'); goStep(b.dataset.go); } });
+
+/* tickets */
+let TK = []; try { TK = JSON.parse(localStorage.getItem('hlay-tickets')) || []; } catch (e) {}
+const saveTK = () => { try { localStorage.setItem('hlay-tickets', JSON.stringify(TK.slice(-12))); } catch (e) {} };
+const sameS = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+function keepTicket(name) {
+  const s = snapshot(); if (TK.some(k => sameS(k.s, s))) return;
+  const o = compute(); TK.push({s, name: name || T().x.me, top: o.T[1], land: S.land}); TK = TK.slice(-12); saveTK();
+}
+function renderStack() {
+  const cur = snapshot();
+  $('stack').innerHTML = TK.map((k, i) => `<button type="button" class="mtk${sameS(k.s, cur) ? ' on' : ''}" data-k="${i}"><span class="mono">${esc(k.name)}</span><b>${esc(topTxt(k.top).toUpperCase())}</b><span>${esc(C[k.land] ? cnameCap(C[k.land]) : '')}</span><span class="x" data-del="${i}" aria-label="Remove">×</span></button>`).reverse().join('');
+  const kept = TK.some(k => sameS(k.s, cur)); $('saveTk').textContent = kept ? T().x.kept : T().x.keep; $('saveTk').disabled = kept;
+  $('stack').hidden = !TK.length;
+}
+$('stack').addEventListener('click', e => {
+  const d = e.target.closest('[data-del]'); if (d) { e.stopPropagation(); TK.splice(Number(d.dataset.del), 1); saveTK(); renderStack(); return; }
+  const b = e.target.closest('[data-k]'); if (b) { Object.assign(S, S0, TK[Number(b.dataset.k)].s); touched(); renderResult(); }
+});
+$('saveTk').addEventListener('click', () => { keepTicket(); renderStack(); });
+function scenario(name, fn) {
+  const before = snapshot(); keepTicket();
+  fn(); touched(); keepTicket(name); renderResult();
+  toast(T().x.changed, T().x.undo, () => { Object.assign(S, S0, before); touched(); renderResult(); });
+}
+$('whatif').addEventListener('click', e => {
+  const b = e.target.closest('[data-w]'); if (!b) return; const i = Number(b.dataset.w), x = T().x;
+  if (i === 0) { keepTicket(); editMode = true; goStep('grew'); }
+  if (i === 1) scenario(x.wiName[1], () => { S.findP = 10; S.find = null; S.fformP = 10; S.fform = null; S.hjaelp = 'nej'; });
+  if (i === 2) scenario(x.wiName[2], () => { S.koen = S.koen === 'kvinde' ? 'mand' : 'kvinde'; });
+  if (i === 3) { show('home'); doSpin(); }
+});
+$('edit').addEventListener('click', () => { editMode = false; step = 0; show('quiz'); });
+$('over').addEventListener('click', () => {
+  const before = snapshot(); keepTicket(); const land = S.land; Object.assign(S, S0); S.land = land; save(); step = 0; show('home');
+  toast(T().x.cleared, T().x.undo, () => { Object.assign(S, before); save(); show('result'); });
+});
+$('toShare').addEventListener('click', () => $('share').scrollIntoView({behavior: 'smooth'}));
+
+/* share card */
+function renderCard() {
+  const o = last; if (!o) return;
+  const t = T(), k = t.x.card, c = C[S.land], W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  g.fillStyle = '#0F1B36'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#F3EAD7'; g.font = "900 44px 'Big Shoulders Display'"; g.fillText('HOW LUCKY ARE YOU?', 80, 120);
+  g.fillStyle = '#E9B949'; g.font = "500 24px 'IBM Plex Mono'"; g.textAlign = 'right'; g.fillText(LANG === 'da' ? 'FØDSELSLOTTERIET' : 'THE BIRTH LOTTERY', W - 80, 116); g.textAlign = 'left';
+  if (WORLD) { const P = d3.geoOrthographic().rotate(centroidRot(NUM[S.land]) || [0, 0]).translate([W / 2, 430]).scale(250).clipAngle(90), path = d3.geoPath(P, g);
+    g.beginPath(); g.arc(W / 2, 430, 250, 0, 7); g.fillStyle = '#172A55'; g.fill();
+    g.beginPath(); path(d3.geoGraticule10()); g.strokeStyle = '#21366A'; g.lineWidth = 1; g.stroke();
+    for (const f of WORLD) { g.beginPath(); path(f); g.fillStyle = f.id === NUM[S.land] ? '#E9B949' : '#2E4577'; g.fill(); }
+    g.beginPath(); g.arc(W / 2, 430, 250, 0, 7); g.strokeStyle = '#3A5288'; g.lineWidth = 3; g.stroke(); }
+  const y0 = 760, rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+  g.fillStyle = '#C8392B'; rr(84, y0 + 16, W - 168, 400, 30); g.fill();
+  g.fillStyle = '#F3EAD7'; rr(80, y0, W - 160, 400, 30); g.fill();
+  g.fillStyle = '#6B6253'; g.font = "500 24px 'IBM Plex Mono'"; g.fillText(k.lab + ' · ' + k.who(cname(c)), 130, y0 + 66);
+  g.fillStyle = '#1E1B16'; g.font = "900 170px 'Big Shoulders Display'"; g.fillText(topTxt(o.T[1]).toUpperCase(), 124, y0 + 230);
+  g.font = "500 38px 'Work Sans'"; g.fillText(k.ppl(pplTxt(o.T[1])), 130, y0 + 300);
+  g.strokeStyle = '#CBBE9F'; g.setLineDash([14, 10]); g.lineWidth = 4; g.beginPath(); g.moveTo(80, y0 + 336); g.lineTo(W - 80, y0 + 336); g.stroke(); g.setLineDash([]);
+  g.fillStyle = '#0F1B36'; for (const xx of [80, W - 80]) { g.beginPath(); g.arc(xx, y0 + 336, 18, 0, 7); g.fill(); }
+  g.fillStyle = '#6B6253'; g.font = "500 22px 'IBM Plex Mono'"; g.fillText('No. ' + serial(), 130, y0 + 376);
+  g.fillStyle = '#F3EAD7'; g.font = "800 50px 'Big Shoulders Display'"; g.fillText(k.ask.toUpperCase(), 80, H - 70);
+  g.fillStyle = '#E9B949'; g.font = "500 28px 'Work Sans'"; g.textAlign = 'right'; g.fillText(location.host || 'howluckyareyou', W - 80, H - 76); g.textAlign = 'left';
+  const url = cv.toDataURL('image/png'); $('card').src = url; $('card').alt = `${k.lab} ${topTxt(o.T[1])}`; $('dl').href = url;
+}
+const enc = s => { const o = {}; for (const [k, v] of Object.entries(s)) if (v != null && v !== S0[k]) o[k] = v; return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const dec = q => { try { return JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return null; } };
+const shareURL = () => location.origin + location.pathname + '?t=' + enc(S);
+$('copyLink').addEventListener('click', async () => { try { await navigator.clipboard.writeText(shareURL()); toast(T().x.copied); } catch (e) { prompt('', shareURL()); } });
+$('doShare').addEventListener('click', async () => {
+  const blob = await (await fetch($('card').src)).blob(), file = new File([blob], 'my-birth-lottery-ticket.png', {type: 'image/png'});
+  const data = {title: 'How Lucky Are You?', text: `${lastV} ${topTxt(last.T[1])}`, url: location.origin + location.pathname};
+  try { if (navigator.canShare && navigator.canShare({files: [file]})) await navigator.share({...data, files: [file]}); else if (navigator.share) await navigator.share(data); else $('dl').click(); } catch (e) {}
+});
+$('shOwn').addEventListener('click', () => { sharedView = false; $('sharedBar').hidden = true; const land = S.land; Object.assign(S, S0); S.land = land; history.replaceState(null, '', location.pathname); step = 0; show('quiz'); });
+
+/* ---------- nav + lang ---------- */
+$('logo').addEventListener('click', () => show('home'));
+$('start').addEventListener('click', () => { editMode = false; step = 0; show('quiz'); });
+$('spinBtn').addEventListener('click', doSpin);
+$('wCont').addEventListener('click', () => show('result'));
+$('wFresh').addEventListener('click', () => { const land = S.land; Object.assign(S, S0); S.land = land; save(); step = 0; show('quiz'); });
+let prevView = 'home';
+$('mlink').addEventListener('click', e => { e.preventDefault(); prevView = view === 'method' ? prevView : view; show('method'); });
+$('mBack').addEventListener('click', () => show(prevView));
+function applyLang(l) {
+  LANG = l; document.documentElement.lang = l; const t = T(), x = t.x;
+  for (const b of document.querySelectorAll('.lang button')) b.setAttribute('aria-pressed', String(b.dataset.l === l));
+  const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+  for (const k of ['kicker', 'h1', 'lead', 'start', 'fine', 'hAns', 'hAnsS', 'hWi', 'hTk', 'hTkS', 'cantS', 'cantP', 'toShare', 'edit', 'over', 'shh', 'shp', 'doShare', 'dl', 'copyLink', 'linkNote', 'shTxt', 'shOwn']) set(k, x[k]);
+  set('mlink', x.mlink); set('mBack', x.back); set('spLab', x.spLab); set('lvLab', x.live); set('stLab', x.live); set('privacy', t.privacy);
+  ['lg1', 'lg2', 'lg3', 'lg4'].forEach((id, i) => set(id, t.lg[i])); set('sLl', t.sc[0]); set('sPl', t.sc[1]); set('sFl', t.sc[2]); set('ap', t.ap);
+  set('tb1', x.tabs[0]); set('tb3', x.tabs[2]); set('wCont', x.cont); set('wFresh', x.fresh);
+  for (const el of document.querySelectorAll('[data-lang]')) el.hidden = el.dataset.lang !== l;
+  if (D) { const da = l === 'da', P = ['oek', 'form', 'uddannelse'];
+    const pn = {oek: da ? 'Din indkomst' : 'Your income', form: da ? 'Din formue' : 'Your wealth', uddannelse: da ? 'Din uddannelse' : 'Your education'};
+    const grp = (keys, label, name) => { const tot = keys.reduce((s, k) => s + D.W[k], 0); return `<tr><th>${esc(label)}</th><th class="num">${da ? 'Andel' : 'Share'}</th></tr>` + keys.slice().sort((a, b) => D.W[b] - D.W[a]).map(k => `<tr><td>${esc(name(k))}</td><td class="num">${Math.round(D.W[k] / tot * 100)} %</td></tr>`).join(''); };
+    const el = $(da ? 'mwDa' : 'mwEn'); if (el) el.innerHTML = grp(D.landAreas, da ? 'Dit lands held (50 % af det samlede tal)' : "Your country's luck (50% of overall)", k => t.areas[k]) + grp(P, da ? 'Dit personlige held (50 % af det samlede tal)' : 'Your personal luck (50% of overall)', k => pn[k]); }
+  $('f1').innerHTML = t.f1; set('f2', t.f2); document.title = l === 'da' ? 'Hvor heldig er du? Fødselslotteriet' : 'How Lucky Are You? The birth lottery';
+  if (D) { set('status', t.status(D.countries.length, fmt(D.world / 1e9, 1), D.updated.split('-').reverse().join('.'))); show(view); }
+  try { localStorage.setItem('hlay-lang', l); } catch (e) {}
+}
+document.querySelector('.lang').addEventListener('click', e => { const b = e.target.closest('button'); if (b) applyLang(b.dataset.l); });
+document.addEventListener('click', async e => { const b = e.target.closest('[data-copyvisa]'); if (!b || !D) return;
+  const csv = 'iso3,country,countries_without_visa_in_advance\n' + D.countries.filter(c => c.raw.visa != null && !c.imp.includes('visa')).map(c => `${c.c},"${c.ne.replace(/"/g, '""')}",${c.raw.visa}`).join('\n');
+  try { await navigator.clipboard.writeText(csv); toast(LANG === 'da' ? 'Kopieret' : 'Copied'); } catch (err) {} });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('toast').hidden = true; });
+
+async function load() {
+  let l = 'en'; try { l = localStorage.getItem('hlay-lang') || ((navigator.language || '').toLowerCase().startsWith('da') ? 'da' : 'en'); } catch (e) {}
+  applyLang(l);
+  try {
+    D = await (await fetch('data.json')).json();
+    for (const c of D.countries) C[c.c] = c;
+    const wmed = key => { const xs = D.countries.filter(c => c.raw[key] != null).map(c => [c.raw[key], c.pop]).sort((a, b) => a[0] - b[0]); const tot = xs.reduce((s, x) => s + x[1], 0); let acc = 0; for (const [v, w] of xs) { acc += w; if (acc >= tot / 2) return v; } };
+    const wavg = key => { let s = 0, w = 0; for (const c of D.countries) if (c.raw[key] != null) { s += c.raw[key] * c.pop; w += c.pop; } return s / w; };
+    D.medVisa = wmed('visa'); D.happyW = wavg('happy');
+    const q = new URLSearchParams(location.search).get('t'), shared = q && dec(q);
+    let saved = null; try { saved = JSON.parse(localStorage.getItem('hlay3')) || JSON.parse(localStorage.getItem('hlay2')); } catch (e) {}
+    if (shared && C[shared.land]) { Object.assign(S, S0, shared); sharedView = true; $('sharedBar').hidden = false; view = 'result'; }
+    else if (saved && C[saved.land]) Object.assign(S, S0, saved);
+    else { const reg = ((navigator.language || '').split('-')[1] || '').toUpperCase(); const hit = D.countries.find(c => c.a2 === reg); S.land = hit ? hit.c : (LANG === 'da' ? 'DNK' : 'USA'); }
+    if (location.hash === '#method') view = 'method';
+    await document.fonts.ready.catch(() => {});
+    applyLang(LANG);
+    loadWorld().then(() => { if (view === 'result') renderCard(); });
+  } catch (e) { $('status').textContent = 'Could not load data. Try reloading the page.'; console.error(e); }
+}
+window.__t = {compute, S, C, getD: () => D, show, doSpin};
+load();
+});
+</script>
+</body>
+</html>
