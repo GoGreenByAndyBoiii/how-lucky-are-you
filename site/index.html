@@ -1139,7 +1139,7 @@ function renderCard() {
 }
 const enc = s => { const o = {}; for (const [k, v] of Object.entries(s)) if (v != null && v !== S0[k]) o[k] = v; return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const dec = q => { try { return JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return null; } };
-const socialURL = o => location.origin + '/?r=' + S.land + '-' + Math.round(1000 - o.T[1] * 10) + (journey(o) ? '-' + Math.round(1000 - o.F[1] * 10) : '') + (journey(o) && o.moved ? '-' + grewC().c : '');
+const socialURL = o => location.origin + '/t/' + S.land + '-' + Math.round(1000 - o.T[1] * 10) + (journey(o) ? '-' + Math.round(1000 - o.F[1] * 10) : '') + (journey(o) && o.moved ? '-' + grewC().c : '') + (LANG === 'da' ? '?l=da' : '');
 const shareURL = () => location.origin + location.pathname + '?t=' + enc(S);
 $('copyLink').addEventListener('click', async () => { try { await navigator.clipboard.writeText(shareURL()); toast(T().x.copied); } catch (e) { prompt('', shareURL()); } });
 $('doShare').addEventListener('click', async () => {
@@ -1147,13 +1147,13 @@ $('doShare').addEventListener('click', async () => {
   const data = {title: 'How Lucky Are You?', text: `${lastV} ${topTxt(last.T[1])}`, url: location.origin + location.pathname};
   try { if (navigator.canShare && navigator.canShare({files: [file]})) await navigator.share({...data, files: [file]}); else if (navigator.share) await navigator.share(data); else $('dl').click(); } catch (e) {}
 });
-$('shOwn').addEventListener('click', () => { sharedView = false; $('sharedBar').hidden = true; const land = S.land; Object.assign(S, S0); S.land = land; history.replaceState(null, '', location.pathname); step = 0; show('quiz'); });
+$('shOwn').addEventListener('click', () => { sharedView = false; $('sharedBar').hidden = true; const land = S.land; Object.assign(S, S0); S.land = land; history.replaceState(null, '', '/'); step = 0; show('quiz'); });
 
 /* ---------- nav + lang ---------- */
 $('logo').addEventListener('click', () => show('home'));
 $('start').addEventListener('click', () => { editMode = false; step = 0; show('quiz'); });
 $('spinBtn').addEventListener('click', () => doSpin());
-$('fGo').addEventListener('click', () => { FRIEND = null; history.replaceState(null, '', location.pathname); editMode = false; step = 0; show('quiz'); });
+$('fGo').addEventListener('click', () => { FRIEND = null; history.replaceState(null, '', '/'); editMode = false; step = 0; show('quiz'); });
 { const gl = $('globe'); let drag = null;
   gl.setAttribute('role', 'button'); gl.tabIndex = 0;
   gl.addEventListener('pointerdown', e => { if (spinning) { drag = null; return; }
@@ -1204,12 +1204,12 @@ async function load() {
   let l = 'en'; try { l = localStorage.getItem('hlay-lang') || ((navigator.language || '').toLowerCase().startsWith('da') ? 'da' : 'en'); } catch (e) {}
   applyLang(l);
   try {
-    D = await (await fetch('data.json')).json();
+    D = await (await fetch('/data.json')).json();
     for (const c of D.countries) C[c.c] = c;
     const wmed = key => { const xs = D.countries.filter(c => c.raw[key] != null).map(c => [c.raw[key], c.pop]).sort((a, b) => a[0] - b[0]); const tot = xs.reduce((s, x) => s + x[1], 0); let acc = 0; for (const [v, w] of xs) { acc += w; if (acc >= tot / 2) return v; } };
     const wavg = key => { let s = 0, w = 0; for (const c of D.countries) if (c.raw[key] != null) { s += c.raw[key] * c.pop; w += c.pop; } return s / w; };
     D.medVisa = wmed('visa'); D.happyW = wavg('happy');
-    const rp = (new URLSearchParams(location.search).get('r') || '').split('-');
+    const rp = (new URLSearchParams(location.search).get('r') || (location.pathname.match(/^\/t\/([A-Z]{3}[-0-9A-Z]*)/) || [])[1] || '').split('-');
     if (rp[0] && C[rp[0]] && rp[1]) { const tp = v => topTxt(100 - Number(v) / 10); FRIEND = {c: rp[0], top: tp(rp[1]), born: rp[2] ? tp(rp[2]) : null}; }
     const q = new URLSearchParams(location.search).get('t'), shared = q && dec(q);
     let saved = null; try { saved = JSON.parse(localStorage.getItem('hlay3')) || JSON.parse(localStorage.getItem('hlay2')); } catch (e) {}
