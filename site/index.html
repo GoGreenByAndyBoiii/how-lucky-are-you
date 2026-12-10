@@ -137,7 +137,7 @@ h1,h2,h3{margin:0;font-family:var(--disp);font-weight:800;text-transform:upperca
 .mtk:nth-child(3n+2){transform:rotate(1.5deg)}.mtk:nth-child(3n){transform:rotate(-1deg)}
 .mtk.on{outline:3px solid var(--gold);outline-offset:2px}
 .mtk b{font-family:var(--disp);font-weight:900;font-size:26px;line-height:1;text-transform:uppercase}
-.mtk span{font-size:11px;color:var(--pmute)}
+.mtk b.sm{font-size:17px}.mtk span{font-size:11px;color:var(--pmute)}
 .mtk .x{position:absolute;top:2px;right:4px;font-size:16px;color:var(--pmute);padding:2px 6px}
 .facts{margin:0;padding-left:18px;display:grid;gap:8px;color:var(--cream)}
 .cant{font-size:13px;color:var(--mute);border-top:1px solid var(--hair);padding-top:10px;margin-top:18px}
@@ -470,7 +470,7 @@ const TXT = {
  en: {
   h1: 'How lucky are you?', intro: "See roughly where you rank among the world's 8 billion people. Answer as many questions as you like. Skip anything.",
   privacy: 'Nothing you enter leaves your browser.', of: 'of the world', est: 'Estimate', estd: 'Estimate · several figures estimated',
-  range: (a, b) => `Somewhere between ${a} and ${b}. Answer more to narrow it down.`, rangeTight: 'Still a margin of a few percentage points.',
+  range: r => `Range: ${r}. Answer more to narrow it down.`, rangeTight: 'Still a margin of a few percentage points.',
   people: n => `Luckier than about ${n} people`, lg: ["People you're luckier than", 'Uncertainty', 'You', '1 dot ≈ 8 million people'],
   sc: ["Your country's luck", 'Your personal luck', 'Birth luck', c => 'In ' + c], mini: 'Your luck in the world',
   qof: (i, n) => `Question ${i} of ${n}`, back: 'Back', skip: 'Skip', next: 'Next', done: 'See my result', exact: 'Type an exact amount instead', exactAge: 'Type your exact age',
@@ -528,12 +528,12 @@ const TXT = {
   ],
   fact: {
    more: x => `The people you're luckier than outnumber everyone living in ${x}.`, rev: (n, x) => `On the other hand, about ${n} people are luckier than you. That's more than everyone in ${x}.`,
-   land: (c, p) => `It's mostly ${c} pulling you up. Your own finances alone would put you in ${p}.`, self: (c, p) => `It's mostly your own finances and education pulling you up. ${c} alone puts you in ${p}.`, even: 'Your country and your own situation pull about equally.',
+   land: (c, p) => `It's mostly ${c} pulling you up. Your own finances alone would give ${p}.`, self: (c, p) => `It's mostly your own finances and education pulling you up. ${c} alone gives ${p}.`, even: 'Your country and your own situation pull about equally.',
    regUp: (r, c, p) => `${r} is one of the better-off parts of ${c}. Average incomes there are about ${p}% above the national average.`,
    regDown: (r, c, p) => `${r} is one of the poorer parts of ${c}. Average incomes there are about ${p}% below the national average.`,
    pass: (c, n, w) => `A passport from ${c} opens ${n} countries without a visa in advance. The world's typical passport opens ${w}.`,
-   moved: (g, f, l, t) => `You grew up in ${g}, where your starting point was ${f}. Today, in ${l}, you're ${t}. Moving country takes a lot, and that part isn't luck.`, movedDown: (g, f, l, t) => `You grew up in ${g}, where your starting point was ${f}. Today, in ${l}, you're ${t}.`,
-   up: (f, t) => `You were born in ${f} and have since climbed to ${t}.`, down: (f, t) => `You were born in ${f}. Today you're a little lower, in ${t}.`, same: 'You rank about where the home you grew up in did.', and: 'and', tog: 'combined',
+   moved: (g, f, l, t) => `You grew up in ${g}, with a starting point of ${f}. Today, in ${l}: ${t}. Moving country takes a lot, and that part isn't luck.`, movedDown: (g, f, l, t) => `You grew up in ${g}, with a starting point of ${f}. Today, in ${l}: ${t}.`,
+   up: (f, t) => `At birth: ${f}. Today: ${t}. You've climbed since.`, down: (f, t) => `At birth: ${f}. Today: ${t}, a little lower.`, same: 'You rank about where the home you grew up in did.', and: 'and', tog: 'combined',
   },
   card: {title: 'How lucky am I?', T: 'My luck in the world', L: c => `${c[0].toUpperCase() + c.slice(1)}'s luck`, F: 'My birth luck', ppl: n => `Luckier than about ${n}`, ppl2: 'people', foot1: (l, p) => `Country ${l} · Personal ${p}`, foot2: 'A playful estimate based on open data · How Lucky Are You?'},
   sum: 'Your summary', sumP: 'Here is what your answers add up to.', again: 'Change my answers', toShare: 'Share my ticket',
@@ -542,7 +542,7 @@ const TXT = {
  da: {
   h1: 'Hvor heldig er du?', intro: 'Se cirka, hvor du ligger blandt verdens 8 milliarder mennesker. Svar på så mange spørgsmål, du vil. Spring alt over, du ikke vil svare på.',
   privacy: 'Intet af det, du skriver, forlader din browser.', of: 'af verden', est: 'Estimat', estd: 'Estimat · flere tal er estimeret',
-  range: (a, b) => `Et sted mellem ${a} og ${b}. Svar på flere spørgsmål for at snævre det ind.`, rangeTight: 'Stadig en usikkerhed på et par procentpoint.',
+  range: r => `Spænd: ${r}. Svar på flere spørgsmål for at snævre det ind.`, rangeTight: 'Stadig en usikkerhed på et par procentpoint.',
   people: n => `Heldigere end ca. ${n} mennesker`, lg: ['Folk du er heldigere end', 'Usikkerhed', 'Dig', '1 prik ≈ 8 mio. mennesker'],
   sc: ['Dit lands held', 'Dit personlige held', 'Fødselsheld', c => 'I ' + c], mini: 'Dit held i verden',
   qof: (i, n) => `Spørgsmål ${i} af ${n}`, back: 'Tilbage', skip: 'Spring over', next: 'Næste', done: 'Se mit resultat', exact: 'Skriv et præcist beløb i stedet', exactAge: 'Skriv din præcise alder',
@@ -604,8 +604,8 @@ const TXT = {
    regUp: (r, c, p) => `${r} er en af de mere velstående dele af ${c}. Indkomsterne er i gennemsnit ca. ${p} % over landsgennemsnittet.`,
    regDown: (r, c, p) => `${r} er en af de fattigere dele af ${c}. Indkomsterne er i gennemsnit ca. ${p} % under landsgennemsnittet.`,
    pass: (c, n, w) => `Et pas fra ${c} åbner ${n} lande uden visum på forhånd. Verdens typiske pas åbner ${w}.`,
-   moved: (g, f, l, t) => `Du voksede op i ${g}, hvor dit udgangspunkt var ${f}. I dag, i ${l}, er du ${t}. At flytte land kræver meget, og den del er ikke held.`, movedDown: (g, f, l, t) => `Du voksede op i ${g}, hvor dit udgangspunkt var ${f}. I dag, i ${l}, er du ${t}.`,
-   up: (f, t) => `Du er født i ${f} og er siden kravlet op til ${t}.`, down: (f, t) => `Du er født i ${f}. I dag ligger du lidt lavere, i ${t}.`, same: 'Du ligger nogenlunde samme sted som det hjem, du voksede op i.', and: 'og', tog: 'tilsammen',
+   moved: (g, f, l, t) => `Du voksede op i ${g}, med et udgangspunkt på ${f}. I dag, i ${l}: ${t}. At flytte land kræver meget, og den del er ikke held.`, movedDown: (g, f, l, t) => `Du voksede op i ${g}, med et udgangspunkt på ${f}. I dag, i ${l}: ${t}.`,
+   up: (f, t) => `Ved fødslen: ${f}. I dag: ${t}. Du er kravlet op siden.`, down: (f, t) => `Ved fødslen: ${f}. I dag: ${t}, lidt lavere.`, same: 'Du ligger nogenlunde samme sted som det hjem, du voksede op i.', and: 'og', tog: 'tilsammen',
   },
   card: {title: 'Hvor heldig er jeg?', T: 'Mit held i verden', L: c => `${c}s held`, F: 'Mit fødselsheld', ppl: n => `Heldigere end ca. ${n}`, ppl2: 'mennesker', foot1: (l, p) => `Landets held ${l} · Personligt ${p}`, foot2: 'Et legende estimat baseret på åbne data · How Lucky Are You?'},
   sum: 'Din opsummering', sumP: 'Det her er, hvad dine svar giver tilsammen.', again: 'Ret mine svar', toShare: 'Del mit lod',
@@ -618,7 +618,7 @@ const X = {
  en: {kicker: 'THE BIRTH LOTTERY', h1: '8.1 billion people entered the birth lottery.', lead: 'Spin to see where a random person lands. Then find out where you did.', start: 'Now test your own luck', spin: 'Spin the lottery', spinAgain: 'Spin again', fine: '2 minutes · no sign-up · nothing is stored',
   spLab: 'RANDOM DRAW', spPress: 'Tap a country, or give the globe a spin', spPick: 'YOUR PICK', typical: 'typical person', noData: 'No data for that spot. Try a country.', spWhere: (c, b) => `Born in ${c}${b ? ', ' + b : ''}`, spLike: (n, c) => n >= 4 ? `About 1 in ${n} people on Earth is born in ${c}.` : `More than 1 in 4 people on Earth is born here.`, spLike2: (c, p) => `${c}: about ${p} of the world's people.`, spCount: n => `YOUR SPINS: ${n}`, spAvg: t => `AVERAGE: ${t.toUpperCase()}`, poorer: 'poorer half of the country', richer: 'richer half of the country',
   welcome: t => `Welcome back. Your last ticket: ${t}.`, cont: 'Continue', fresh: 'Start fresh', mlink: 'How it works', back: 'Back',
-  qof: (i, n) => `QUESTION ${i} OF ${n}`, wLab: 'Weighting:', wOpts: ['Balanced', 'Mostly money', 'Mostly health & freedom'], wInfo: 'There is no single correct weighting. Balanced splits country and personal economy 50/50. Mostly money puts 70% on your own economy. Mostly health & freedom puts more weight on health, safety, freedom and environment.', cpKick: 'HALFWAY CHECK', cpH: (a, b) => `You're somewhere in the top ${a}–${b}%.`, cpP: 'That is already a fair guess. The money questions narrow it down the most, and every one is optional.', cpGo: 'Make it sharper', shareBar: 'Share this ticket', moreAreas: 'See all 12 areas', see: 'See result', update: 'Update my ticket', live: 'YOUR TICKET SO FAR', sharp: ['Rough guess', 'Getting sharper', 'Pretty sharp', 'Sharp'],
+  qof: (i, n) => `QUESTION ${i} OF ${n}`, wLab: 'Weighting:', wOpts: ['Balanced', 'Mostly money', 'Mostly health & freedom'], wInfo: 'There is no single correct weighting. Balanced splits country and personal economy 50/50. Mostly money puts 70% on your own economy. Mostly health & freedom puts more weight on health, safety, freedom and environment.', cpKick: 'HALFWAY CHECK', cpH: r => `Your ticket so far: ${r}.`, cpP: 'That is already a fair guess. The money questions narrow it down the most, and every one is optional.', cpGo: 'Make it sharper', shareBar: 'Share this ticket', moreAreas: 'See all 12 areas', see: 'See result', update: 'Update my ticket', live: 'YOUR TICKET SO FAR', sharp: ['Rough guess', 'Getting sharper', 'Pretty sharp', 'Sharp'],
   rLab: 'YOUR TICKET', rWho: (c, a) => `Living in ${c}${a ? ', age ' + a : ''}`, tabs: ['World', c => 'In ' + c, 'Birth luck'], tabLab: ['WORLD', c => c.toUpperCase(), 'BIRTH LUCK'],
   people: n => `Luckier than ${n} people`, inC: (n, c) => `Luckier than ${n} in ${c}`, birthP: n => `Born luckier than ${n} people`,
   hAns: 'Your answers', hAnsS: 'Tap to change', more: n => `+ ${n} more for a sharper result`, hWi: 'What if…', hTk: 'Your tickets', hTkS: 'Saved on this device only', keep: 'Keep this ticket', kept: 'Kept',
@@ -632,7 +632,7 @@ const X = {
  da: {kicker: 'FØDSELSLOTTERIET', h1: '8,1 milliarder mennesker deltog i fødselslotteriet.', lead: 'Drej hjulet og se, hvor et tilfældigt menneske lander. Find så ud af, hvor du landede.', start: 'Test dit eget held', spin: 'Drej lotteriet', spinAgain: 'Drej igen', fine: '2 minutter · ingen login · intet gemmes',
   spLab: 'TILFÆLDIG TRÆKNING', spPress: 'Tryk på et land, eller giv kloden et skub', spPick: 'DIT VALG', typical: 'typisk person', noData: 'Ingen data for det sted. Prøv et land.', spWhere: (c, b) => `Født i ${c}${b ? ', ' + b : ''}`, spLike: (n, c) => n >= 4 ? `Ca. 1 ud af ${n} mennesker på jorden bliver født i ${c}.` : `Mere end 1 ud af 4 mennesker på jorden bliver født her.`, spLike2: (c, p) => `${c}: ca. ${p} af verdens befolkning.`, spCount: n => `DINE TRÆK: ${n}`, spAvg: t => `GENNEMSNIT: ${t.toUpperCase()}`, poorer: 'fattigste halvdel i landet', richer: 'rigeste halvdel i landet',
   welcome: t => `Velkommen tilbage. Dit sidste lod: ${t}.`, cont: 'Fortsæt', fresh: 'Start forfra', mlink: 'Sådan virker det', back: 'Tilbage',
-  qof: (i, n) => `SPØRGSMÅL ${i} AF ${n}`, wLab: 'Vægtning:', wOpts: ['Balanceret', 'Mest penge', 'Mest sundhed & frihed'], wInfo: 'Der findes ikke én rigtig vægtning. Balanceret deler land og egen økonomi 50/50. Mest penge lægger 70 % på din egen økonomi. Mest sundhed & frihed vægter sundhed, sikkerhed, frihed og miljø højere.', cpKick: 'HALVVEJS', cpH: (a, b) => `Du er et sted i top ${a}–${b} %.`, cpP: 'Det er allerede et fair gæt. Spørgsmålene om penge gør det mest præcist, og alle er valgfrie.', cpGo: 'Gør det skarpere', shareBar: 'Del dette lod', moreAreas: 'Se alle 12 områder', see: 'Se resultat', update: 'Opdatér mit lod', live: 'DIT LOD INDTIL NU', sharp: ['Groft gæt', 'Skarpere', 'Ret skarpt', 'Skarpt'],
+  qof: (i, n) => `SPØRGSMÅL ${i} AF ${n}`, wLab: 'Vægtning:', wOpts: ['Balanceret', 'Mest penge', 'Mest sundhed & frihed'], wInfo: 'Der findes ikke én rigtig vægtning. Balanceret deler land og egen økonomi 50/50. Mest penge lægger 70 % på din egen økonomi. Mest sundhed & frihed vægter sundhed, sikkerhed, frihed og miljø højere.', cpKick: 'HALVVEJS', cpH: r => `Dit lod indtil nu: ${r}.`, cpP: 'Det er allerede et fair gæt. Spørgsmålene om penge gør det mest præcist, og alle er valgfrie.', cpGo: 'Gør det skarpere', shareBar: 'Del dette lod', moreAreas: 'Se alle 12 områder', see: 'Se resultat', update: 'Opdatér mit lod', live: 'DIT LOD INDTIL NU', sharp: ['Groft gæt', 'Skarpere', 'Ret skarpt', 'Skarpt'],
   rLab: 'DIT LOD', rWho: (c, a) => `Bor i ${c}${a ? ', ' + a + ' år' : ''}`, tabs: ['Verden', c => 'I ' + c, 'Fødselsheld'], tabLab: ['VERDEN', c => c.toUpperCase(), 'FØDSELSHELD'],
   people: n => `Heldigere end ${n} mennesker`, inC: (n, c) => `Heldigere end ${n} i ${c}`, birthP: n => `Født heldigere end ${n} mennesker`,
   hAns: 'Dine svar', hAnsS: 'Tryk for at ændre', more: n => `+ ${n} mere for et skarpere resultat`, hWi: 'Hvad hvis…', hTk: 'Dine lodder', hTkS: 'Gemmes kun på denne enhed', keep: 'Gem dette lod', kept: 'Gemt',
@@ -647,7 +647,14 @@ const X = {
 const T = () => ({...TXT[LANG], x: X[LANG]});
 const loc = () => LANG === 'da' ? 'da-DK' : 'en-US';
 const fmt = (x, d) => x.toLocaleString(loc(), {minimumFractionDigits: d, maximumFractionDigits: d});
-const topTxt = x => { const t = Math.max(0.1, 100 - x); return 'top ' + (t < 10 ? fmt(t, 1) : fmt(Math.round(t), 0)) + (LANG === 'da' ? ' %' : '%'); };
+const pcTxt = v => (v < 10 ? fmt(v, 1) : fmt(Math.round(v), 0)) + (LANG === 'da' ? ' %' : '%');
+// Øverste halvdel: "top 3,7 %". Nederste halvdel: "heldigere end 4 %" (aldrig "top 96 %", og aldrig "bund").
+const topTxt = x => { const t = Math.max(0.1, 100 - x); return t <= 50 ? 'top ' + pcTxt(t) : (LANG === 'da' ? 'heldigere end ' : 'luckier than ') + pcTxt(Math.max(0.1, x)); };
+// Interval: top a–b % hvis det hele ligger i øverste halvdel, ellers "heldigere end a–b %".
+const rangeTxt = (lo, hi) => { const r = (a, b) => rnd(a) + '–' + rnd(b) + (LANG === 'da' ? ' %' : '%'); return hi <= 50 ? 'top ' + r(lo, hi) : (LANG === 'da' ? 'heldigere end ' : 'luckier than ') + r(Math.max(0.1, 100 - hi), Math.max(0.1, 100 - lo)); };
+// Lange tekster i store felter skrumper, så de ikke flyder ud.
+const fitFont = (g, w, px, s, max) => { g.font = `${w} ${px}px 'Big Shoulders Display'`; const m = g.measureText(s).width; if (m > max) g.font = `${w} ${Math.floor(px * max / m)}px 'Big Shoulders Display'`; };
+const fitBig = (el, s) => { el.textContent = s; el.style.fontSize = ''; if (s.length > 11) el.style.fontSize = Math.round(parseFloat(getComputedStyle(el).fontSize) * (s.length > 16 ? .62 : .75)) + 'px'; };
 const rnd = v => v < 10 ? fmt(v, 1) : fmt(Math.round(v), 0);
 const pplTxt = r => { const n = r / 100 * D.world; return n >= 1e9 ? fmt(n / 1e9, 1) + ' ' + T().bn : fmt(Math.round(n / 1e6), 0) + ' ' + T().mn; };
 const THE = new Set(['US', 'GB', 'NL', 'PH', 'AE', 'CD', 'CF', 'DO', 'BS', 'GM', 'KM', 'MV', 'SB', 'MH']);
@@ -886,8 +893,8 @@ function doSpin(dir) {
 }
 function revealSpin() {
   const t = T(), x = t.x;
-  if (!pending) { $('spLab').textContent = x.spLab; $('spWhere').textContent = x.spPress; $('spTop').textContent = 'TOP ?%'; $('spLike').textContent = ''; }
-  else { const c = C[pending.c]; $('spLab').textContent = pending.pick ? x.spPick : x.spLab; $('spWhere').textContent = x.spWhere(cname(c), pending.pick ? x.typical : pending.p <= 50 ? x.poorer : x.richer); $('spTop').textContent = topTxt(pending.top).toUpperCase();
+  if (!pending) { $('spLab').textContent = x.spLab; $('spWhere').textContent = x.spPress; fitBig($('spTop'), 'TOP ?%'); $('spLike').textContent = ''; }
+  else { const c = C[pending.c]; $('spLab').textContent = pending.pick ? x.spPick : x.spLab; $('spWhere').textContent = x.spWhere(cname(c), pending.pick ? x.typical : pending.p <= 50 ? x.poorer : x.richer); fitBig($('spTop'), topTxt(pending.top).toUpperCase());
     const n = Math.round(D.world / c.pop); $('spLike').textContent = n <= 60 ? x.spLike(n, cname(c)) : x.spLike2(cnameCap(c), fmt(c.pop / D.world * 100, c.pop / D.world < .001 ? 2 : 1) + (LANG === 'da' ? ' %' : '%'));
     $('spNo').textContent = 'No. ' + String(Math.round(pending.top * 99871) % 9999999).padStart(7, '0').replace(/(\d)(\d{3})(\d{3})/, '$1 $2 $3'); }
   $('spCount').textContent = x.spCount(spins.length);
@@ -939,9 +946,9 @@ function renderQ() {
 function renderLive() {
   const t = T(), x = t.x, o = compute(), tight = Math.abs(o.T[2] - o.T[0]) < .3;
   const lo = Math.max(0.1, 100 - o.T[2]), hi2 = Math.max(0.1, 100 - o.T[0]);
-  const range = tight ? topTxt(o.T[1]).toUpperCase() : `TOP ${rnd(lo)}–${rnd(hi2)}${LANG === 'da' ? ' %' : '%'}`;
+  const range = (tight ? topTxt(o.T[1]) : rangeTxt(lo, hi2)).toUpperCase();
   const share = nAnswered() / QS.length, sh = x.sharp[Math.min(3, Math.floor(share * 4))];
-  $('lvTop').textContent = range; $('stTop').textContent = range; $('lvRange').textContent = t.people(pplTxt(o.T[1]));
+  fitBig($('lvTop'), range); fitBig($('stTop'), range); $('lvRange').textContent = t.people(pplTxt(o.T[1]));
   $('lvLand').textContent = cname(C[S.land]).toUpperCase(); $('lvSharp').textContent = sh; $('stSharp').textContent = sh;
   $('lvBar').style.width = $('stBar').style.width = Math.round(share * 100) + '%';
 }
@@ -952,7 +959,7 @@ const cpPending = () => !cpShown && !editMode && QS[step] === 'inc' && navDir ==
 function renderCheckpoint() {
   cpShown = true; const t = T(), x = t.x, o = compute(), lo = Math.max(0.1, 100 - o.T[2]), hi2 = Math.max(0.1, 100 - o.T[0]);
   $('qOf').textContent = x.qof(step + 1, QS.length);
-  $('q').innerHTML = `<p class="mono" style="color:var(--gold);margin:0 0 8px">${esc(x.cpKick)}</p><h2>${esc(x.cpH(rnd(lo), rnd(hi2)))}</h2><p class="help">${esc(x.cpP)}</p>
+  $('q').innerHTML = `<p class="mono" style="color:var(--gold);margin:0 0 8px">${esc(x.cpKick)}</p><h2>${esc(x.cpH(rangeTxt(lo, hi2)))}</h2><p class="help">${esc(x.cpP)}</p>
     <div class="qnav"><button type="button" class="btn" id="cpSee">${esc(x.see)}</button><button type="button" class="btn gold" id="cpGo">${esc(x.cpGo)}</button></div>`;
   renderLive();
 }
@@ -1028,8 +1035,8 @@ function renderResult() {
   const vals = {T: [o.T[1], o.T[0], o.T[2]], E: [o.E, o.E, o.E], F: [o.F[1], o.F[0], o.F[2]]}[tab];
   $('rLab').textContent = x.rLab; $('rNo').textContent = 'No. ' + serial();
   $('rWho').textContent = x.rWho(cnameCap(c), S.alder);
-  $('rTop').textContent = topTxt(vals[0]).toUpperCase();
-  $('rRange').textContent = tab === 'T' ? (tight ? t.rangeTight : t.range(topTxt(o.T[2]), topTxt(o.T[0]))) : tab === 'F' ? (o.moved ? cnameCap(grewC()) : '') : '';
+  fitBig($('rTop'), topTxt(vals[0]).toUpperCase());
+  $('rRange').textContent = tab === 'T' ? (tight ? t.rangeTight : t.range(rangeTxt(Math.max(0.1, 100 - o.T[2]), Math.max(0.1, 100 - o.T[0])))) : tab === 'F' ? (o.moved ? cnameCap(grewC()) : '') : '';
   $('rPeople').innerHTML = esc(tab === 'T' ? x.people(pplTxt(o.T[1])) : tab === 'E' ? x.inC(fmt(Math.round(o.E), 0) + (LANG === 'da' ? ' %' : '%'), cname(c)) : x.birthP(pplTxt(o.F[1])));
   $('rTab').textContent = [x.tabLab[0], x.tabLab[1](cname(c)), x.tabLab[2]][['T', 'E', 'F'].indexOf(tab)];
   $('tb2').textContent = x.tabs[1](cname(c));
@@ -1068,7 +1075,7 @@ function keepTicket(name) {
 }
 function renderStack() {
   const cur = snapshot();
-  $('stack').innerHTML = TK.map((k, i) => `<button type="button" class="mtk${sameS(k.s, cur) ? ' on' : ''}" data-k="${i}"><span class="mono">${esc(k.name)}</span><b>${esc(topTxt(k.top).toUpperCase())}</b><span>${esc(C[k.land] ? cnameCap(C[k.land]) : '')}</span><span class="x" data-del="${i}" aria-label="Remove">×</span></button>`).reverse().join('');
+  $('stack').innerHTML = TK.map((k, i) => `<button type="button" class="mtk${sameS(k.s, cur) ? ' on' : ''}" data-k="${i}"><span class="mono">${esc(k.name)}</span><b${topTxt(k.top).length > 10 ? ' class="sm"' : ''}>${esc(topTxt(k.top).toUpperCase())}</b><span>${esc(C[k.land] ? cnameCap(C[k.land]) : '')}</span><span class="x" data-del="${i}" aria-label="Remove">×</span></button>`).reverse().join('');
   const kept = TK.some(k => sameS(k.s, cur)); $('saveTk').textContent = kept ? T().x.kept : T().x.keep; $('saveTk').disabled = kept;
   $('stack').hidden = !TK.length;
 }
@@ -1119,13 +1126,13 @@ function renderCard() {
   const jr = journey(o);
   g.fillStyle = '#6B6253'; g.font = "500 24px 'IBM Plex Mono'"; g.fillText((jr ? k.jLab : k.lab) + ' · ' + k.who(cname(c)), 130, y0 + 66);
   if (jr) {
-    g.fillStyle = '#6B6253'; g.font = "800 54px 'Big Shoulders Display'"; g.fillText((k.born + ' ' + topTxt(o.F[1])).toUpperCase() + (o.moved ? ' · ' + cname(grewC()).toUpperCase() : ''), 128, y0 + 132);
+    g.fillStyle = '#6B6253'; fitFont(g, 800, 54, (k.born + ' ' + topTxt(o.F[1])).toUpperCase() + (o.moved ? ' · ' + cname(grewC()).toUpperCase() : ''), W - 128 - 110); g.fillText((k.born + ' ' + topTxt(o.F[1])).toUpperCase() + (o.moved ? ' · ' + cname(grewC()).toUpperCase() : ''), 128, y0 + 132);
     { const ax = 140, top = y0 + 160, bot = y0 + 245; g.fillStyle = g.strokeStyle = jr > 0 ? '#2F7A4B' : '#8A4B3C'; g.lineWidth = 10; g.beginPath(); g.moveTo(ax, jr > 0 ? bot : top); g.lineTo(ax, jr > 0 ? top + 22 : bot - 22); g.stroke();
       g.beginPath(); if (jr > 0) { g.moveTo(ax - 18, top + 26); g.lineTo(ax, top); g.lineTo(ax + 18, top + 26); } else { g.moveTo(ax - 18, bot - 26); g.lineTo(ax, bot); g.lineTo(ax + 18, bot - 26); } g.closePath(); g.fill(); }
-    g.fillStyle = '#1E1B16'; g.font = "900 128px 'Big Shoulders Display'"; g.fillText((k.now + ' ' + topTxt(o.T[1])).toUpperCase(), 170, y0 + 250);
+    g.fillStyle = '#1E1B16'; fitFont(g, 900, 128, (k.now + ' ' + topTxt(o.T[1])).toUpperCase(), W - 170 - 110); g.fillText((k.now + ' ' + topTxt(o.T[1])).toUpperCase(), 170, y0 + 250);
     g.font = "500 30px 'Work Sans'"; g.fillText(k.ppl(pplTxt(o.T[1])), 130, y0 + 306);
   } else {
-    g.fillStyle = '#1E1B16'; g.font = "900 170px 'Big Shoulders Display'"; g.fillText(topTxt(o.T[1]).toUpperCase(), 124, y0 + 230);
+    g.fillStyle = '#1E1B16'; fitFont(g, 900, 170, topTxt(o.T[1]).toUpperCase(), W - 124 - 110); g.fillText(topTxt(o.T[1]).toUpperCase(), 124, y0 + 230);
     g.font = "500 38px 'Work Sans'"; g.fillText(k.ppl(pplTxt(o.T[1])), 130, y0 + 300);
   }
   g.strokeStyle = '#CBBE9F'; g.setLineDash([14, 10]); g.lineWidth = 4; g.beginPath(); g.moveTo(80, y0 + 336); g.lineTo(W - 80, y0 + 336); g.stroke(); g.setLineDash([]);

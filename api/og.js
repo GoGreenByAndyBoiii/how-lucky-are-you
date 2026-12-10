@@ -17,8 +17,8 @@ export default async function handler(req) {
   const ask = da ? 'HVAD ER DIT LOD?' : 'WHAT’S YOUR TICKET?';
   const ticket = h('div', { display: 'flex', flexDirection: 'column', background: '#F3EAD7', color: '#1E1B16', borderRadius: 24, padding: '30px 40px 26px', width: 1040, boxShadow: '0 14px 0 -4px #C8392B' }, [
     h('div', { fontFamily: 'PM', fontSize: 24, color: '#6B6253' }, lab),
-    ...(bornLine ? [h('div', { fontFamily: 'BS', fontSize: 52, color: '#6B6253', marginTop: 10 }, bornLine)] : []),
-    h('div', { fontFamily: 'BS', fontSize: bornLine ? 128 : 160, lineHeight: 1, marginTop: bornLine ? 2 : 12 }, big),
+    ...(bornLine ? [h('div', { fontFamily: 'BS', fontSize: Math.min(52, Math.floor(960 / (bornLine.length * 0.44))), color: '#6B6253', marginTop: 10 }, bornLine)] : []),
+    h('div', { fontFamily: 'BS', fontSize: Math.min(bornLine ? 128 : 160, Math.floor(960 / (big.length * 0.46))), lineHeight: 1, marginTop: bornLine ? 2 : 12 }, big),
     h('div', { fontFamily: 'WS', fontSize: 32, marginTop: 12 }, sub)
   ]);
   return new ImageResponse(
