@@ -114,6 +114,7 @@ h1,h2,h3{margin:0;font-family:var(--disp);font-weight:800;text-transform:upperca
 .tabs{display:flex;background:var(--panel);border-radius:10px;padding:4px;gap:4px;margin:22px 0 0}
 .tabs button{flex:1;border:0;border-radius:7px;background:transparent;min-height:40px;cursor:pointer;font-size:13px}
 .tabs button[aria-selected=true]{background:var(--cream);color:var(--ink);font-weight:600}
+.wsel{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:12px;font-size:13px;color:var(--mute)}.wsel button{border:1px solid var(--line);background:transparent;border-radius:999px;min-height:34px;padding:0 12px;cursor:pointer;font-size:13px}.wsel button[aria-pressed=true]{background:var(--cream);color:var(--ink);border-color:var(--cream);font-weight:600}.wsel .ib{margin-left:2px}
 .verdict{font-family:var(--disp);font-size:28px;margin:22px 0 6px}
 .vtext{color:var(--mute);margin:0;max-width:52ch}
 .dots{width:100%;margin-top:16px}
@@ -187,6 +188,7 @@ footer p{margin:4px 0;max-width:80ch}
 .morea summary{list-style:none;cursor:pointer;margin-top:4px}.morea summary::-webkit-details-marker{display:none}.morea[open] summary{display:none}
 .sharebar{position:fixed;left:0;right:0;bottom:0;z-index:7;padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--night) 35%)}.sharebar .btn{width:100%}.sharebar.away{display:none}
 @media(min-width:821px){.sharebar{display:none!important}}
+@media(max-width:820px){.toast{bottom:92px}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;background:var(--cream);color:var(--ink);border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.4);font-size:14px}
 .toast button{border:0;background:var(--ink);color:var(--cream);border-radius:8px;min-height:36px;padding:0 12px;cursor:pointer}
 </style>
@@ -279,6 +281,7 @@ footer p{margin:4px 0;max-width:80ch}
           <button role="tab" type="button" data-t="E" aria-selected="false" id="tb2">In your country</button>
           <button role="tab" type="button" data-t="F" aria-selected="false" id="tb3">Birth luck</button>
         </div>
+        <div class="wsel" id="wsel" role="group"></div>
         <h3 class="verdict" id="verdict"></h3>
         <p class="vtext" id="vtext"></p>
         <svg class="dots" id="dots" viewBox="0 0 400 250" role="img" aria-label="1000 dots, each about 8 million people"></svg>
@@ -361,6 +364,10 @@ footer p{margin:4px 0;max-width:80ch}
     <tr><td>FAO, ITU (via the World Bank)</td><td>Hunger, internet use</td><td>Open data</td></tr>
     <tr><td>World Happiness Report</td><td>Shown only, not scored</td><td>CC BY 4.0</td></tr>
    </table></div>
+   <h3>Circumstances, outcomes and choices</h3>
+   <p>Researchers who study inequality of opportunity separate <em>circumstances</em> you did not choose (where you were born, your parents' income, wealth and education) from <em>outcomes</em> you partly shape yourself (your own income and education). "Birth luck" uses circumstances only. Your overall ticket mixes both, so it is a picture of where you stand, not a verdict on what you earned.</p>
+   <p>The weights are a choice, not a law of nature. That is why you can switch between Balanced, Mostly money and Mostly health &amp; freedom on your result and see how much your place moves.</p>
+   <p>Country averages hide differences inside a country. Richer people live longer, so health now follows your income position within your country (about 7–8 years of life expectancy from bottom to top, in line with studies such as Chetty et al. 2016). Household income is divided by the number of people in the household, because the underlying World Bank data are per person.</p>
    <h3>What it can't do</h3>
    <ul>
     <li>Country figures are national averages. Two people in the same country can live very different lives.</li>
@@ -415,6 +422,10 @@ footer p{margin:4px 0;max-width:80ch}
     <tr><td>FAO, ITU (via Verdensbanken)</td><td>Sult, internetbrug</td><td>Åbne data</td></tr>
     <tr><td>World Happiness Report</td><td>Kun vist, tæller ikke med</td><td>CC BY 4.0</td></tr>
    </table></div>
+   <h3>Omstændigheder, udfald og valg</h3>
+   <p>Forskere i ulighed i muligheder skelner mellem <em>omstændigheder</em>, man ikke selv har valgt (hvor man er født, forældrenes indkomst, formue og uddannelse), og <em>udfald</em>, man delvist selv former (egen indkomst og uddannelse). "Fødselsheld" bruger kun omstændigheder. Dit samlede lod blander begge, så det er et billede af, hvor du står, ikke en dom over, hvad du har fortjent.</p>
+   <p>Vægtene er et valg, ikke en naturlov. Derfor kan du skifte mellem Balanceret, Mest penge og Mest sundhed &amp; frihed på dit resultat og se, hvor meget din placering flytter sig.</p>
+   <p>Landegennemsnit skjuler forskelle inde i landet. Rigere mennesker lever længere, så sundhed følger nu din indkomstplacering i dit land (ca. 7–8 års forventet levetid fra bund til top, på linje med studier som Chetty m.fl. 2016). Husstandens indkomst deles med antal personer, fordi Verdensbankens data er per person.</p>
    <h3>Det kan den ikke</h3>
    <ul>
     <li>Landetal er gennemsnit. To mennesker i samme land kan leve vidt forskellige liv.</li>
@@ -446,7 +457,7 @@ footer p{margin:4px 0;max-width:80ch}
 window.addEventListener('DOMContentLoaded', () => {
 const $ = id => document.getElementById(id);
 let D = null, C = {}, LANG = 'en', step = 0, view = 'home', tab = 'T', editMode = false, sharedView = false;
-const S0 = {land: null, grew: null, region: null, by: null, alder: null, koen: null, incP: null, ind: null, hh: 1, formP: null, form: null, udd: null, findP: null, find: null, fhh: 4, fformP: null, fform: null, hjaelp: null, boern: null};
+const S0 = {land: null, grew: null, region: null, by: null, alder: null, koen: null, incP: null, ind: null, hh: 1, fudd: null, wset: null, formP: null, form: null, udd: null, findP: null, find: null, fhh: 4, fformP: null, fform: null, hjaelp: null, boern: null};
 const S = {...S0};
 const NUM = {"AFG":"004","ALB":"008","DZA":"012","AND":"020","AGO":"024","ATG":"028","ARG":"032","ARM":"051","ABW":"533","AZE":"031","AUS":"036","BHS":"044","BHR":"048","BGD":"050","BRB":"052","BLR":"112","BEL":"056","BLZ":"084","BEN":"204","BMU":"060","BTN":"064","BOL":"068","BIH":"070","BWA":"072","BRA":"076","BRN":"096","BGR":"100","BFA":"854","BDI":"108","KHM":"116","CMR":"120","CAN":"124","CYM":"136","CHL":"152","COL":"170","COM":"174","CRI":"188","CUW":"531","CYP":"196","COD":"180","DNK":"208","ARE":"784","PSE":"275","CAF":"140","DOM":"214","DJI":"262","DMA":"212","ECU":"218","EGY":"818","SLV":"222","CIV":"384","EST":"233","SWZ":"748","ETH":"231","FJI":"242","PHL":"608","FIN":"246","FRA":"250","GAB":"266","GMB":"270","GEO":"268","GHA":"288","GRD":"308","GRC":"300","GRL":"304","GTM":"320","GIN":"324","GNB":"624","GUY":"328","HTI":"332","HND":"340","HKG":"344","IND":"356","IDN":"360","IRQ":"368","IRN":"364","IRL":"372","ISL":"352","ISR":"376","ITA":"380","JAM":"388","JPN":"392","JOR":"400","CPV":"132","KAZ":"398","KEN":"404","CHN":"156","KGZ":"417","KIR":"296","HRV":"191","KWT":"414","LAO":"418","LSO":"426","LVA":"428","LBN":"422","LBR":"430","LBY":"434","LTU":"440","LUX":"442","MAC":"446","MDG":"450","MWI":"454","MYS":"458","MDV":"462","MLI":"466","MLT":"470","MAR":"504","MHL":"584","MRT":"478","MUS":"480","MEX":"484","FSM":"583","MDA":"498","MNG":"496","MNE":"499","MOZ":"508","MMR":"104","NAM":"516","NRU":"520","NLD":"528","NPL":"524","NZL":"554","NIC":"558","NER":"562","NGA":"566","MKD":"807","NOR":"578","OMN":"512","PAK":"586","PLW":"585","PAN":"591","PNG":"598","PRY":"600","PER":"604","POL":"616","PRT":"620","PRI":"630","QAT":"634","COG":"178","ROU":"642","RUS":"643","RWA":"646","KNA":"659","LCA":"662","VCT":"670","SLB":"090","WSM":"882","SMR":"674","SAU":"682","CHE":"756","SEN":"686","SRB":"688","SYC":"690","SLE":"694","SGP":"702","SXM":"534","SVK":"703","SVN":"705","SOM":"706","ESP":"724","LKA":"144","GBR":"826","SDN":"729","SUR":"740","SWE":"752","ZAF":"710","KOR":"410","SSD":"728","SYR":"760","STP":"678","TJK":"762","TZA":"834","TCD":"148","THA":"764","TLS":"626","CZE":"203","TGO":"768","TON":"776","TTO":"780","TUN":"788","TKM":"795","TCA":"796","TUV":"798","TUR":"792","DEU":"276","USA":"840","UGA":"800","UKR":"804","HUN":"348","URY":"858","UZB":"860","VUT":"548","VNM":"704","ZMB":"894","ZWE":"716","GNQ":"226","AUT":"040"};
 
@@ -481,7 +492,7 @@ const TXT = {
   },
   pickReg: 'Choose a region', sameC: 'Same country as now', infoBtn: 'What does this measure?', srcL: 'Source', estL: '* estimated (no recent figure, so based on similar countries)', happy: (c, v, w) => `People in ${c} rate their lives ${v} out of 10 on average (world: about ${w}). Not part of the score.`,
   lev: ['Among the lowest', 'Below typical', 'Typical', 'Above typical', 'High', 'Very high'], debt: 'In debt', zero: 'About nothing',
-  bn: 'billion', mn: 'million', ans: {land: 'Country', grew: 'Grew up in', region: 'Region', by: 'Lives in', alder: 'Age', koen: 'Gender', inc: 'Income', form: 'Wealth', udd: 'Education', finc: "Parents' income", fform: "Parents' wealth", hjaelp: 'Family help', boern: 'Children'},
+  bn: 'billion', mn: 'million', ans: {land: 'Country', grew: 'Grew up in', region: 'Region', by: 'Lives in', alder: 'Age', koen: 'Gender', inc: 'Income', form: 'Wealth', udd: 'Education', fudd: 'Parents’ education', finc: "Parents' income", fform: "Parents' wealth", hjaelp: 'Family help', boern: 'Children'},
   Q: {
    land: ['Where do you live?', 'The biggest single factor. Pick the country you live in now.'],
    grew: ['Where did you grow up?', 'Used for the luck you were born into. If you moved as a child or an adult, pick where you spent most of your childhood.'],
@@ -492,6 +503,7 @@ const TXT = {
    inc: ['Roughly what do you earn a year, after tax?', 'Pick the closest. The amounts are what people in your country typically earn.'], hh: 'How many people live on it, including you?',
    form: ['What are you worth?', 'Savings and home value, minus any debt. Pick the closest.'],
    udd: ['What is your highest education?', ''],
+   fudd: ['What was your parents’ highest education?', 'The higher of the two. One of the strongest signs of the start someone got in life.'],
    finc: ["What did your parents earn a year, after tax, when you grew up?", 'Both parents together, in the country you grew up in. Pick the closest.'], fhh: 'How many of you lived at home?',
    fform: ["What were your parents worth?", 'Both parents together. Pick the closest.'],
    hjaelp: ['Could your family help you out with money?', ''],
@@ -552,7 +564,7 @@ const TXT = {
   },
   pickReg: 'Vælg en region', sameC: 'Samme land som nu', infoBtn: 'Hvad måler det?', srcL: 'Kilde', estL: '* estimeret (intet nyt tal, så baseret på lignende lande)', happy: (c, v, w) => `Folk i ${c} giver i gennemsnit deres liv ${v} ud af 10 (verden: ca. ${w}). Tæller ikke med i scoren.`,
   lev: ['Blandt de laveste', 'Under det typiske', 'Typisk', 'Over det typiske', 'Høj', 'Meget høj'], debt: 'Gæld', zero: 'Cirka ingenting',
-  bn: 'mia.', mn: 'mio.', ans: {land: 'Land', grew: 'Voksede op i', region: 'Region', by: 'Bor', alder: 'Alder', koen: 'Køn', inc: 'Indkomst', form: 'Formue', udd: 'Uddannelse', finc: 'Forældres indkomst', fform: 'Forældres formue', hjaelp: 'Familiehjælp', boern: 'Børn'},
+  bn: 'mia.', mn: 'mio.', ans: {land: 'Land', grew: 'Voksede op i', region: 'Region', by: 'Bor', alder: 'Alder', koen: 'Køn', inc: 'Indkomst', form: 'Formue', udd: 'Uddannelse', fudd: 'Forældres uddannelse', finc: 'Forældres indkomst', fform: 'Forældres formue', hjaelp: 'Familiehjælp', boern: 'Børn'},
   Q: {
    land: ['Hvor bor du?', 'Den største enkeltfaktor. Vælg det land, du bor i nu.'],
    grew: ['Hvor voksede du op?', 'Bruges til det held, du blev født ind i. Er du flyttet som barn eller voksen, så vælg der, hvor du boede det meste af din barndom.'],
@@ -563,6 +575,7 @@ const TXT = {
    inc: ['Cirka hvad tjener du om året efter skat?', 'Vælg det nærmeste. Beløbene er, hvad folk i dit land typisk tjener.'], hh: 'Hvor mange lever af den, dig selv inklusive?',
    form: ['Hvad er din formue?', 'Opsparing og boligens værdi minus gæld. Vælg det nærmeste.'],
    udd: ['Hvad er din højeste uddannelse?', ''],
+   fudd: ['Hvad var dine forældres højeste uddannelse?', 'Den højeste af de to. Et af de stærkeste tegn på, hvilken start man fik.'],
    finc: ['Hvad tjente dine forældre om året efter skat, da du voksede op?', 'Begge forældre tilsammen, i det land du voksede op i. Vælg det nærmeste.'], fhh: 'Hvor mange boede I hjemme?',
    fform: ['Hvad var dine forældres formue?', 'Begge forældre tilsammen. Vælg det nærmeste.'],
    hjaelp: ['Kan din familie hjælpe dig økonomisk?', ''],
@@ -600,7 +613,7 @@ const X = {
  en: {kicker: 'THE BIRTH LOTTERY', h1: '8.1 billion people entered the birth lottery.', lead: 'Spin to see where a random person lands. Then find out where you did.', start: 'Now test your own luck', spin: 'Spin the lottery', spinAgain: 'Spin again', fine: '2 minutes · no sign-up · nothing is stored',
   spLab: 'RANDOM DRAW', spPress: 'Tap a country, or give the globe a spin', spPick: 'YOUR PICK', typical: 'typical person', noData: 'No data for that spot. Try a country.', spWhere: (c, b) => `Born in ${c}${b ? ', ' + b : ''}`, spLike: (n, c) => n >= 4 ? `About 1 in ${n} people on Earth is born in ${c}.` : `More than 1 in 4 people on Earth is born here.`, spLike2: (c, p) => `${c}: about ${p} of the world's people.`, spCount: n => `YOUR SPINS: ${n}`, spAvg: t => `AVERAGE: ${t.toUpperCase()}`, poorer: 'poorer half of the country', richer: 'richer half of the country',
   welcome: t => `Welcome back. Your last ticket: ${t}.`, cont: 'Continue', fresh: 'Start fresh', mlink: 'How it works', back: 'Back',
-  qof: (i, n) => `QUESTION ${i} OF ${n}`, cpKick: 'HALFWAY CHECK', cpH: (a, b) => `You're somewhere in the top ${a}–${b}%.`, cpP: 'That is already a fair guess. The money questions narrow it down the most, and every one is optional.', cpGo: 'Make it sharper', shareBar: 'Share this ticket', moreAreas: 'See all 12 areas', see: 'See result', update: 'Update my ticket', live: 'YOUR TICKET SO FAR', sharp: ['Rough guess', 'Getting sharper', 'Pretty sharp', 'Sharp'],
+  qof: (i, n) => `QUESTION ${i} OF ${n}`, wLab: 'Weighting:', wOpts: ['Balanced', 'Mostly money', 'Mostly health & freedom'], wInfo: 'There is no single correct weighting. Balanced splits country and personal economy 50/50. Mostly money puts 70% on your own economy. Mostly health & freedom puts more weight on health, safety, freedom and environment.', cpKick: 'HALFWAY CHECK', cpH: (a, b) => `You're somewhere in the top ${a}–${b}%.`, cpP: 'That is already a fair guess. The money questions narrow it down the most, and every one is optional.', cpGo: 'Make it sharper', shareBar: 'Share this ticket', moreAreas: 'See all 12 areas', see: 'See result', update: 'Update my ticket', live: 'YOUR TICKET SO FAR', sharp: ['Rough guess', 'Getting sharper', 'Pretty sharp', 'Sharp'],
   rLab: 'YOUR TICKET', rWho: (c, a) => `Living in ${c}${a ? ', age ' + a : ''}`, tabs: ['World', c => 'In ' + c, 'Birth luck'], tabLab: ['WORLD', c => c.toUpperCase(), 'BIRTH LUCK'],
   people: n => `Luckier than ${n} people`, inC: (n, c) => `Luckier than ${n} in ${c}`, birthP: n => `Born luckier than ${n} people`,
   hAns: 'Your answers', hAnsS: 'Tap to change', more: n => `+ ${n} more for a sharper result`, hWi: 'What if…', hTk: 'Your tickets', hTkS: 'Saved on this device only', keep: 'Keep this ticket', kept: 'Kept',
@@ -614,7 +627,7 @@ const X = {
  da: {kicker: 'FØDSELSLOTTERIET', h1: '8,1 milliarder mennesker deltog i fødselslotteriet.', lead: 'Drej hjulet og se, hvor et tilfældigt menneske lander. Find så ud af, hvor du landede.', start: 'Test dit eget held', spin: 'Drej lotteriet', spinAgain: 'Drej igen', fine: '2 minutter · ingen login · intet gemmes',
   spLab: 'TILFÆLDIG TRÆKNING', spPress: 'Tryk på et land, eller giv kloden et skub', spPick: 'DIT VALG', typical: 'typisk person', noData: 'Ingen data for det sted. Prøv et land.', spWhere: (c, b) => `Født i ${c}${b ? ', ' + b : ''}`, spLike: (n, c) => n >= 4 ? `Ca. 1 ud af ${n} mennesker på jorden bliver født i ${c}.` : `Mere end 1 ud af 4 mennesker på jorden bliver født her.`, spLike2: (c, p) => `${c}: ca. ${p} af verdens befolkning.`, spCount: n => `DINE TRÆK: ${n}`, spAvg: t => `GENNEMSNIT: ${t.toUpperCase()}`, poorer: 'fattigste halvdel i landet', richer: 'rigeste halvdel i landet',
   welcome: t => `Velkommen tilbage. Dit sidste lod: ${t}.`, cont: 'Fortsæt', fresh: 'Start forfra', mlink: 'Sådan virker det', back: 'Tilbage',
-  qof: (i, n) => `SPØRGSMÅL ${i} AF ${n}`, cpKick: 'HALVVEJS', cpH: (a, b) => `Du er et sted i top ${a}–${b} %.`, cpP: 'Det er allerede et fair gæt. Spørgsmålene om penge gør det mest præcist, og alle er valgfrie.', cpGo: 'Gør det skarpere', shareBar: 'Del dette lod', moreAreas: 'Se alle 12 områder', see: 'Se resultat', update: 'Opdatér mit lod', live: 'DIT LOD INDTIL NU', sharp: ['Groft gæt', 'Skarpere', 'Ret skarpt', 'Skarpt'],
+  qof: (i, n) => `SPØRGSMÅL ${i} AF ${n}`, wLab: 'Vægtning:', wOpts: ['Balanceret', 'Mest penge', 'Mest sundhed & frihed'], wInfo: 'Der findes ikke én rigtig vægtning. Balanceret deler land og egen økonomi 50/50. Mest penge lægger 70 % på din egen økonomi. Mest sundhed & frihed vægter sundhed, sikkerhed, frihed og miljø højere.', cpKick: 'HALVVEJS', cpH: (a, b) => `Du er et sted i top ${a}–${b} %.`, cpP: 'Det er allerede et fair gæt. Spørgsmålene om penge gør det mest præcist, og alle er valgfrie.', cpGo: 'Gør det skarpere', shareBar: 'Del dette lod', moreAreas: 'Se alle 12 områder', see: 'Se resultat', update: 'Opdatér mit lod', live: 'DIT LOD INDTIL NU', sharp: ['Groft gæt', 'Skarpere', 'Ret skarpt', 'Skarpt'],
   rLab: 'DIT LOD', rWho: (c, a) => `Bor i ${c}${a ? ', ' + a + ' år' : ''}`, tabs: ['Verden', c => 'I ' + c, 'Fødselsheld'], tabLab: ['VERDEN', c => c.toUpperCase(), 'FØDSELSHELD'],
   people: n => `Heldigere end ${n} mennesker`, inC: (n, c) => `Heldigere end ${n} i ${c}`, birthP: n => `Født heldigere end ${n} mennesker`,
   hAns: 'Dine svar', hAnsS: 'Tryk for at ændre', more: n => `+ ${n} mere for et skarpere resultat`, hWi: 'Hvad hvis…', hTk: 'Dine lodder', hTkS: 'Gemmes kun på denne enhed', keep: 'Gem dette lod', kept: 'Gemt',
@@ -664,7 +677,23 @@ function areaVal(c, a, koen, age, by, reg) {
   if (koen === 'kvinde' && c.af[a] !== undefined) return c.af[a];
   return c.a[a];
 }
-function landScore(c, koen, kids, age, by, reg) { let s = 0, t = 0; for (const a of D.landAreas) { let w = D.W[a]; if (a === 'boern' && kids) w *= 2; s += w * areaVal(c, a, koen, age, by, reg); t += w; } return s / t; }
+const WSETS = {bal: {mix: .5, mult: {}}, money: {mix: .3, mult: {}}, life: {mix: .65, mult: {sundhed: 1.5, sikkerhed: 1.5, frihed: 1.5, miljoe: 1.3, sikkerhedsnet: 1.2}}};
+const HG = 12;   // sundhed følger indkomst i landet: +/- point på sundhedsscoren fra bund til top (ca. 7-8 leveår, jf. Chetty m.fl. 2016 og OECD)
+const WS = () => WSETS[S.wset] || WSETS.bal;
+const Wa = a => D.W[a] * (WS().mult[a] || 1);
+const hShare = () => { let t = 0; for (const a of D.landAreas) t += Wa(a); return Wa('sundhed') / t; };
+const hs = p => hShare() * HG * (Math.min(100, Math.max(1, p)) - 50) / 50;
+const CDFS = {};
+function cdfFor() {
+  const key = S.wset || 'bal'; if (CDFS[key]) return CDFS[key];
+  const mix = WS().mix, T = [], L = [];
+  for (const c of D.countries) { const Lc = landScore(c, '', false, null, null), w = c.pop / 100; L.push([Lc, c.pop]);
+    for (let g = 0; g < 100; g++) T.push([mix * (Lc + hs(g + 1)) + (1 - mix) * pers(c.so[g], c.sf[g], c.edu[g]), w]); }
+  const build = arr => { arr.sort((a, b) => a[0] - b[0]); const tot = arr.reduce((s, x) => s + x[1], 0), out = new Array(1001); let j = 0, acc = 0;
+    for (let i = 0; i <= 1000; i++) { const x = i / 10; while (j < arr.length && arr[j][0] < x) acc += arr[j++][1]; out[i] = acc / tot; } return out; };
+  return (CDFS[key] = {T: build(T), L: build(L), mix});
+}
+function landScore(c, koen, kids, age, by, reg) { let s = 0, t = 0; for (const a of D.landAreas) { let w = Wa(a); if (a === 'boern' && kids) w *= 2; s += w * areaVal(c, a, koen, age, by, reg); t += w; } return s / t; }
 const pers = (so, sf, edu) => (D.W.oek * so + D.W.form * sf + D.W.uddannelse * edu) / (D.W.oek + D.W.form + D.W.uddannelse);
 const incPct = (c, perPersonYear) => pctFrom(c.inc, perPersonYear / c.ppp / D.usInfl / 365, true);
 const formPct = (c, perAdult) => pctFrom(c.form, perAdult / c.ppp, false);
@@ -687,19 +716,20 @@ function compute() {
   const spread = k => { if (k != null) return [k, k, k]; if (pfamHere != null) { const m = 50 + r * (pfamHere - 50) + urb / 2, h = 40 * Math.sqrt(1 - Math.min(r, .95) ** 2); return [Math.max(1, m - h), m, Math.min(100, m + h)]; } return [Math.max(1, 10 + urb), 50 + urb, Math.min(100, 90 + urb)]; };
   const b = {nej: 0, lidt: .2, meget: .5}[S.hjaelp] || 0;
   const L = landScore(c, S.koen, S.boern === 'ja', S.alder, S.by, reg), L0 = landScore(cg, S.koen, false, 0, null);
-  const pi = spread(incP), pf = spread(formP), o = {P: [], T: []};
+  const pi = spread(incP), pf = spread(formP), o = {P: [], T: []}, K = cdfFor(), mx = K.mix;
   for (let k = 0; k < 3; k++) {
     let a = pi[k], f = pf[k];
     if (pfamHere != null && b) { a = Math.max(a, (1 - b) * a + b * pfamHere); f = Math.max(f, (1 - b) * f + b * (fFormP ?? pfamHere)); }
     const edu = S.udd ? D.eduPct[S.udd] : interp(c.edu, a);
     const Ps = pers(interp(c.so, a), interp(c.sf, f), edu);
-    o.P.push(rankCdf(D.cdf.P, Ps)); o.T.push(rankCdf(D.cdf.T, .5 * L + .5 * Ps));
-    if (k === 1) { const La = landScore(c, '', false, null, null), Tu = .5 * L + .5 * Ps; let below = 0; for (let g = 0; g < 100; g++) { const Tg = .5 * La + .5 * pers(c.so[g], c.sf[g], c.edu[g]); below += Tg < Tu ? 1 : Tg === Tu ? .5 : 0; } o.E = below; }
+    o.P.push(rankCdf(D.cdf.P, Ps)); o.T.push(rankCdf(K.T, mx * (L + hs(a)) + (1 - mx) * Ps));
+    if (k === 1) { const La = landScore(c, '', false, null, null), Tu = mx * (L + hs(a)) + (1 - mx) * Ps; let below = 0; for (let g = 0; g < 100; g++) { const Tg = mx * (La + hs(g + 1)) + (1 - mx) * pers(c.so[g], c.sf[g], c.edu[g]); below += Tg < Tu ? 1 : Tg === Tu ? .5 : 0; } o.E = below; }
   }
   const fi = pfam == null ? [10, 50, 90] : [pfam, pfam, pfam], ff = pfam == null ? [10, 50, 90] : Array(3).fill(fFormP ?? pfam);
-  o.F = fi.map((v, k) => rankCdf(D.cdf.T, .5 * L0 + .5 * pers(interp(cg.so, v), interp(cg.sf, ff[k]), interp(cg.edu, v))));
+  const fe = v => S.fudd ? .5 * interp(cg.edu, v) + .5 * D.eduPct[S.fudd] : interp(cg.edu, v);   // forældres uddannelse trækker halvt mod det faktiske niveau
+  o.F = fi.map((v, k) => rankCdf(K.T, mx * (L0 + hs(v)) + (1 - mx) * pers(interp(cg.so, v), interp(cg.sf, ff[k]), fe(v))));
   o.moved = moved;
-  o.L = rankCdf(D.cdf.L, L); o.T.sort((x, y) => x - y); o.P.sort((x, y) => x - y);
+  o.L = rankCdf(K.L, L); o.T.sort((x, y) => x - y); o.P.sort((x, y) => x - y);
   return o;
 }
 
@@ -708,8 +738,8 @@ function compute() {
 /* ---------- questions ---------- */
 const PCTS = [10, 25, 50, 75, 90, 99];
 const AGES = [14, 21, 30, 40, 50, 60, 72, 85];
-const QS = ['land', 'grew', 'region', 'by', 'alder', 'koen', 'inc', 'form', 'udd', 'finc', 'fform', 'hjaelp', 'boern'];
-const answered = q => ({land: S.land, grew: S.grew, region: S.region, by: S.by, alder: S.alder, koen: S.koen, inc: S.incP ?? S.ind, form: S.formP ?? S.form, udd: S.udd, finc: S.findP ?? S.find, fform: S.fformP ?? S.fform, hjaelp: S.hjaelp, boern: S.boern})[q] != null;
+const QS = ['land', 'grew', 'region', 'by', 'alder', 'koen', 'inc', 'form', 'udd', 'finc', 'fform', 'fudd', 'hjaelp', 'boern'];
+const answered = q => ({land: S.land, grew: S.grew, region: S.region, by: S.by, alder: S.alder, koen: S.koen, inc: S.incP ?? S.ind, form: S.formP ?? S.form, udd: S.udd, fudd: S.fudd, finc: S.findP ?? S.find, fform: S.fformP ?? S.fform, hjaelp: S.hjaelp, boern: S.boern})[q] != null;
 const esc = s => String(s).replace(/[&<>"']/g, m => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[m]);
 const opt = (val, label, small, on) => `<button type="button" class="opt" data-v="${esc(val)}" aria-pressed="${on}">${esc(label)}${small ? `<small>${esc(small)}</small>` : ''}</button>`;
 function amountOpts(kind) {
@@ -888,6 +918,7 @@ function renderQ() {
   if (q === 'koen') body = `<div class="opts">${opt('kvinde', t.koen[0], '', S.koen === 'kvinde')}${opt('mand', t.koen[1], '', S.koen === 'mand')}</div>`;
   if (q === 'inc') body = `<div class="sub">${esc(t.Q.hh)} ${stepper('hh', S.hh, 1, 8)}</div><div class="opts">${amountOpts('inc')}</div>${exactBox('inc', c.cur)}`;
   if (q === 'form') body = `<div class="opts">${amountOpts('form')}</div>${exactBox('form', c.cur)}`;
+  if (q === 'fudd') body = `<div class="opts">${Object.entries(t.udd).map(([k, l]) => opt(k, l, '', S.fudd === k)).join('')}</div>`;
   if (q === 'udd') body = `<div class="opts">${Object.entries(t.udd).map(([k, l]) => opt(k, l, '', S.udd === k)).join('')}</div>`;
   if (q === 'finc') body = `<div class="sub">${esc(t.Q.fhh)} ${stepper('fhh', S.fhh, 2, 10)}</div><div class="opts">${amountOpts('finc')}</div>${exactBox('finc', grewC().cur)}`;
   if (q === 'fform') body = `<div class="opts">${amountOpts('fform')}</div>${exactBox('fform', grewC().cur)}`;
@@ -927,7 +958,7 @@ function ansText(q) {
     case 'land': return cnameCap(c); case 'grew': return cnameCap(C[S.grew]); case 'region': return S.region;
     case 'by': return t.by[S.by === 'by' ? 0 : 1]; case 'alder': return S.alder + ' ' + t.yrs; case 'koen': return t.koen[S.koen === 'kvinde' ? 0 : 1];
     case 'inc': return S.incP != null ? pctLabel(S.incP) : money(S.ind, c.cur); case 'form': return S.formP != null ? pctLabel(S.formP) : money(S.form, c.cur);
-    case 'udd': return t.udd[S.udd]; case 'finc': return S.findP != null ? pctLabel(S.findP) : money(S.find, grewC().cur);
+    case 'udd': return t.udd[S.udd]; case 'fudd': return t.udd[S.fudd]; case 'finc': return S.findP != null ? pctLabel(S.findP) : money(S.find, grewC().cur);
     case 'fform': return S.fformP != null ? pctLabel(S.fformP) : money(S.fform, grewC().cur);
     case 'hjaelp': return t.hjaelp[['nej', 'lidt', 'meget'].indexOf(S.hjaelp)][0]; case 'boern': return t.boern[S.boern === 'ja' ? 0 : 1];
   }
@@ -936,7 +967,7 @@ let navDir = 1;
 function choose(v) {
   const q = QS[step], n = Number(v);
   if (q === 'by') S.by = v; if (q === 'alder') S.alder = n; if (q === 'koen') S.koen = v;
-  if (q === 'inc') { S.incP = n; S.ind = null; } if (q === 'form') { S.formP = n; S.form = null; } if (q === 'udd') S.udd = v;
+  if (q === 'inc') { S.incP = n; S.ind = null; } if (q === 'form') { S.formP = n; S.form = null; } if (q === 'udd') S.udd = v; if (q === 'fudd') S.fudd = v;
   if (q === 'finc') { S.findP = n; S.find = null; } if (q === 'fform') { S.fformP = n; S.fform = null; }
   if (q === 'hjaelp') S.hjaelp = v; if (q === 'boern') S.boern = v;
   touched(); renderQ();
@@ -944,7 +975,7 @@ function choose(v) {
 }
 function skip() {
   const q = QS[step];
-  const clear = {grew: ['grew'], region: ['region'], by: ['by'], alder: ['alder'], koen: ['koen'], inc: ['incP', 'ind'], form: ['formP', 'form'], udd: ['udd'], finc: ['findP', 'find'], fform: ['fformP', 'fform'], hjaelp: ['hjaelp'], boern: ['boern']}[q] || [];
+  const clear = {grew: ['grew'], region: ['region'], by: ['by'], alder: ['alder'], koen: ['koen'], inc: ['incP', 'ind'], form: ['formP', 'form'], udd: ['udd'], fudd: ['fudd'], finc: ['findP', 'find'], fform: ['fformP', 'fform'], hjaelp: ['hjaelp'], boern: ['boern']}[q] || [];
   for (const k of clear) S[k] = null; touched(); navDir = 1; nextStep();
 }
 function touched() { if (sharedView) { sharedView = false; $('sharedBar').hidden = true; } save(); }
@@ -996,6 +1027,7 @@ function renderResult() {
   $('rTab').textContent = [x.tabLab[0], x.tabLab[1](cname(c)), x.tabLab[2]][['T', 'E', 'F'].indexOf(tab)];
   $('tb2').textContent = x.tabs[1](cname(c));
   for (const b of $('tabs').querySelectorAll('button')) b.setAttribute('aria-selected', String(b.dataset.t === tab));
+  $('wsel').innerHTML = `<span>${esc(x.wLab)}</span>` + ['bal', 'money', 'life'].map((k, i) => `<button type="button" data-ws="${k}" aria-pressed="${(S.wset || 'bal') === k}">${esc(x.wOpts[i])}</button>`).join('') + `<button type="button" class="ib" data-wi aria-label="${esc(x.wInfo)}" title="${esc(x.wInfo)}">i</button>`;
   $('verdict').textContent = V[0]; $('vtext').textContent = V[1];
   drawDots(vals[0], tab === 'T' ? o.T[0] : vals[0], tab === 'T' ? o.T[2] : vals[0]);
   $('sL').textContent = topTxt(o.L); $('sP').textContent = topTxt(o.P[1]); $('sF').textContent = topTxt(o.F[1]); $('sE').textContent = topTxt(o.E); $('sEl').textContent = t.sc[3](cname(c));
@@ -1014,6 +1046,8 @@ function renderResult() {
 }
 const openInfo = new Set();
 $('rows').addEventListener('click', e => { const b = e.target.closest('.ib'); if (!b) return; const a = b.dataset.i; openInfo.has(a) ? openInfo.delete(a) : openInfo.add(a); b.closest('.ar').querySelector('.info').hidden = !openInfo.has(a); b.setAttribute('aria-expanded', String(openInfo.has(a))); });
+$('wsel').addEventListener('click', e => { const i = e.target.closest('[data-wi]'); if (i) return toast(T().x.wInfo);
+  const b = e.target.closest('[data-ws]'); if (!b) return; const before = topTxt(compute().T[1]); S.wset = b.dataset.ws === 'bal' ? null : b.dataset.ws; touched(); renderResult(); toast(T().x.changed(before, topTxt(compute().T[1]))); });
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; renderResult(); } });
 $('rChips').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { editMode = !b.classList.contains('more'); goStep(b.dataset.go); } });
 
