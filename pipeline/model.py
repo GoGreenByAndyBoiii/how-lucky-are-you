@@ -155,7 +155,8 @@ ind["le"] = owid("life-expectancy").reindex(countries)
 ind["le_f"] = lev[FCOL].reindex(countries); ind["le_m"] = lev[MCOL].reindex(countries)
 ind["uhc"] = owid("universal-health-coverage-index").reindex(countries)
 ind["homicide"] = owid("homicide-rate-unodc").reindex(countries)
-ind["conflict"] = owid("death-rate-in-armed-conflicts", avg_years=5).reindex(countries).fillna(0)
+# Krigsdoede per 100.000: det hoejeste af de seneste 2 aar og 5-aars gennemsnittet, saa nye krige slaar hurtigt igennem
+ind["conflict"] = pd.concat([owid("death-rate-in-armed-conflicts", avg_years=5), owid("death-rate-in-armed-conflicts", avg_years=2)], axis=1).max(axis=1).reindex(countries).fillna(0)
 ind["eys"] = owid("expected-years-of-schooling").reindex(countries)
 ind["lays"] = owid("learning-adjusted-years-of-school-lays").reindex(countries)
 ind["socprot"] = owid("share-covered-by-one-social-protection-benefit").reindex(countries)
@@ -229,6 +230,12 @@ A = {
     "arbejde": combine([("unemp", False, .3), ("vuln", False, .7)]),
     "rejse": combine([("visa", True, 1)]),
 }
+# Aktiv krig saetter et loft over sikkerhed, uanset mordrate og stabilitet (ellers vejer krig for lidt i et gennemsnit)
+WAR_CAPS = [(10, 5), (1, 20)]   # (krigsdoede per 100.000 om aaret, hoejeste sikkerhedsscore)
+_cap = pd.Series(100.0, index=countries)
+for lim, mx in WAR_CAPS:
+    _cap[ind["conflict"] > lim] = np.minimum(_cap[ind["conflict"] > lim], mx)
+A["sikkerhed"] = np.minimum(A["sikkerhed"], _cap)
 if HAS_KLIMA:
     A["klima"] = combine([("hazard", False, 1)])
 def basale_variant(z):
