@@ -15,6 +15,7 @@ export default async function handler(req) {
   const bornLine = d && d.born ? up((da ? 'Født ' : 'Born ') + d.born + (d.grew ? ' · ' + d.grew : '')) : null;
   const sub = d ? (da ? `Heldigere end ${d.ppl} mennesker` : `Luckier than ${d.ppl} people`) : (da ? 'Drej lotteriet, og test dit eget held' : 'Spin the lottery, then test your own luck');
   const ask = da ? 'HVAD ER DIT LOD?' : 'WHAT’S YOUR TICKET?';
+  const quick = da ? '2 MIN · GRATIS · INTET LOGIN' : '2 MIN · FREE · NO SIGN-UP';
   const ticket = h('div', { display: 'flex', flexDirection: 'column', background: '#F3EAD7', color: '#1E1B16', borderRadius: 24, padding: '30px 40px 26px', width: 1040, boxShadow: '0 14px 0 -4px #C8392B' }, [
     h('div', { fontFamily: 'PM', fontSize: 24, color: '#6B6253' }, lab),
     ...(bornLine ? [h('div', { fontFamily: 'BS', fontSize: Math.min(52, Math.floor(960 / (bornLine.length * 0.44))), color: '#6B6253', marginTop: 10 }, bornLine)] : []),
@@ -29,7 +30,7 @@ export default async function handler(req) {
       ]),
       ticket,
       h('div', { display: 'flex', width: 1040, justifyContent: 'space-between', alignItems: 'center' }, [
-        h('div', { fontFamily: 'BS', fontSize: 50 }, ask),
+        h('div', { display: 'flex', flexDirection: 'column' }, [h('div', { fontFamily: 'BS', fontSize: 50 }, ask), h('div', { fontFamily: 'PM', fontSize: 22, color: '#B9C1DA', marginTop: 2 }, quick)]),
         h('div', { fontFamily: 'WS', fontSize: 30, color: '#E9B949' }, 'howluckyareyou.org')
       ])
     ]),

@@ -539,7 +539,7 @@ const TXT = {
   },
   card: {title: 'How lucky am I?', T: 'My luck in the world', L: c => `${c[0].toUpperCase() + c.slice(1)}'s luck`, F: 'My birth luck', ppl: n => `Luckier than about ${n}`, ppl2: 'people', foot1: (l, p) => `Country ${l} · Personal ${p}`, foot2: 'A playful estimate based on open data · How Lucky Are You?'},
   sum: 'Your summary', sumP: 'Here is what your answers add up to.', again: 'Change my answers', toShare: 'Share my ticket',
-  stext: (v, n, t, c, l) => `${v} I'm luckier than about ${n} people in the world (${t}). ${c} alone gives ${l}. How lucky are you?`,
+  stext: (v, n, t, c, l) => `${v} I'm luckier than about ${n} people in the world (${t}). ${c} alone gives ${l}. How lucky are you? (2 min, free)`,
  },
  da: {
   h1: 'Hvor heldig er du?', intro: 'Se cirka, hvor du ligger blandt verdens 8 milliarder mennesker. Svar på så mange spørgsmål, du vil. Spring alt over, du ikke vil svare på.',
@@ -611,7 +611,7 @@ const TXT = {
   },
   card: {title: 'Hvor heldig er jeg?', T: 'Mit held i verden', L: c => `${c}s held`, F: 'Mit fødselsheld', ppl: n => `Heldigere end ca. ${n}`, ppl2: 'mennesker', foot1: (l, p) => `Landets held ${l} · Personligt ${p}`, foot2: 'Et legende estimat baseret på åbne data · How Lucky Are You?'},
   sum: 'Din opsummering', sumP: 'Det her er, hvad dine svar giver tilsammen.', again: 'Ret mine svar', toShare: 'Del mit lod',
-  stext: (v, n, t, c, l) => `${v} Jeg er heldigere end ca. ${n} mennesker i verden (${t}). ${c} alene giver ${l}. Hvor heldig er du?`,
+  stext: (v, n, t, c, l) => `${v} Jeg er heldigere end ca. ${n} mennesker i verden (${t}). ${c} alene giver ${l}. Hvor heldig er du? (2 min, gratis)`,
  }
 };
 
@@ -627,9 +627,9 @@ const X = {
   wi: ['…you grew up somewhere else?', '…your parents had been poor?', '…you were the other gender?', '…the lottery chose for you? Spin'], wiName: ['GREW UP ELSEWHERE', 'POOR PARENTS', 'OTHER GENDER'],
   cantS: "What this can't see", cantP: "Only a few things that can be counted. Not your own health, what you've been through, the people around you or how you feel about your life. Those often matter more than any of this.",
   toShare: 'Share this ticket', edit: 'Edit answers', over: 'Start over', undo: 'Undo', cleared: 'Started over.', changed: (a, b) => `Was ${a}, now ${b}. Your previous ticket is kept below.`,
-  shareOn: n => 'Share on ' + n, sText: (top, n) => `I'm luckier than ${n} people in the birth lottery (${top}). What's your ticket?`, sJourney: (a, b) => `Born ${a}, now ${b}. Where did you land in the birth lottery?`, friend: (top, c, born) => born ? `Someone living in ${c} went from ${born} at birth to ${top} today.` : `Someone living in ${c} got ${top} in the birth lottery.`, friendBtn: 'What’s your ticket?', shh: 'Share your ticket', shp: 'Only your overall result and country are on the card. Never your income or family.', doShare: 'Share image', dl: 'Download', copyLink: 'Copy link to this scenario', copied: 'Link copied', linkNote: "The link contains your answers, so only share it if you're happy with that.",
+  shareOn: n => 'Share on ' + n, sText: (top, n) => `I'm luckier than ${n} people in the birth lottery (${top}). What's your ticket? (2 min, free)`, sJourney: (a, b) => `Born ${a}, now ${b}. Where did you land in the birth lottery? (2 min, free)`, friend: (top, c, born) => born ? `Someone living in ${c} went from ${born} at birth to ${top} today.` : `Someone living in ${c} got ${top} in the birth lottery.`, friendBtn: 'What’s your ticket? · 2 min', shh: 'Share your ticket', shp: 'Only your overall result and country are on the card. Never your income or family.', doShare: 'Share image', dl: 'Download', copyLink: 'Copy link to this scenario', copied: 'Link copied', linkNote: "The link contains your answers, so only share it if you're happy with that.",
   shTxt: "You're looking at someone's shared ticket.", shOwn: 'Test your own luck', me: 'ME', tkCountry: c => c,
-  card: {jLab: 'MY JOURNEY', born: 'Born', now: 'Now', lab: 'MY TICKET', who: c => `LIVING IN ${c.toUpperCase()}`, ppl: n => `Luckier than ${n} people`, ask: 'What’s your ticket?', site: 'How Lucky Are You?'},
+  card: {jLab: 'MY JOURNEY', born: 'Born', now: 'Now', lab: 'MY TICKET', who: c => `LIVING IN ${c.toUpperCase()}`, ppl: n => `Luckier than ${n} people`, ask: 'What’s your ticket?', quick: '2 MIN · FREE · NO SIGN-UP', site: 'How Lucky Are You?'},
  },
  da: {kicker: 'FØDSELSLOTTERIET', h1: '8,1 milliarder mennesker deltog i fødselslotteriet.', lead: 'Drej hjulet og se, hvor et tilfældigt menneske lander. Find så ud af, hvor du landede.', start: 'Test dit eget held', spin: 'Drej lotteriet', spinAgain: 'Drej igen', fine: '2 minutter · ingen login · intet gemmes',
   spLab: 'TILFÆLDIG TRÆKNING', spPress: 'Tryk på et land, eller giv kloden et skub', spPick: 'DIT VALG', typical: 'typisk person', noData: 'Ingen data for det sted. Prøv et land.', spWhere: (c, b) => `Født i ${c}${b ? ', ' + b : ''}`, spLike: (n, c) => n >= 4 ? `Ca. 1 ud af ${n} mennesker på jorden bliver født i ${c}.` : `Mere end 1 ud af 4 mennesker på jorden bliver født her.`, spLike2: (c, p) => `${c}: ca. ${p} af verdens befolkning.`, spCount: n => `DINE TRÆK: ${n}`, spAvg: t => `GENNEMSNIT: ${t.toUpperCase()}`, poorer: 'fattigste halvdel i landet', richer: 'rigeste halvdel i landet',
@@ -641,9 +641,9 @@ const X = {
   wi: ['…du var vokset op et andet sted?', '…dine forældre havde været fattige?', '…du var det andet køn?', '…lotteriet valgte for dig? Drej'], wiName: ['VOKSET OP ANDETSTEDS', 'FATTIGE FORÆLDRE', 'ANDET KØN'],
   cantS: 'Det kan vi ikke se', cantP: 'Kun nogle få ting, der kan tælles. Ikke dit eget helbred, hvad du har været igennem, menneskene omkring dig eller hvordan du har det med dit liv. Det betyder ofte mere end alt det her.',
   toShare: 'Del dette lod', edit: 'Ret svar', over: 'Start forfra', undo: 'Fortryd', cleared: 'Startet forfra.', changed: (a, b) => `Før ${a}, nu ${b}. Dit forrige lod er gemt nedenfor.`,
-  shareOn: n => 'Del på ' + n, sText: (top, n) => `Jeg er heldigere end ${n} mennesker i fødselslotteriet (${top}). Hvad er dit lod?`, sJourney: (a, b) => `Født ${a}, i dag ${b}. Hvor landede du i fødselslotteriet?`, friend: (top, c, born) => born ? `En, der bor i ${c}, gik fra ${born} ved fødslen til ${top} i dag.` : `En, der bor i ${c}, fik ${top} i fødselslotteriet.`, friendBtn: 'Hvad er dit lod?', shh: 'Del dit lod', shp: 'Kun dit samlede resultat og land står på kortet. Aldrig din indkomst eller familie.', doShare: 'Del billede', dl: 'Download', copyLink: 'Kopiér link til scenariet', copied: 'Link kopieret', linkNote: 'Linket indeholder dine svar, så del det kun, hvis du er tryg ved det.',
+  shareOn: n => 'Del på ' + n, sText: (top, n) => `Jeg er heldigere end ${n} mennesker i fødselslotteriet (${top}). Hvad er dit lod? (2 min, gratis)`, sJourney: (a, b) => `Født ${a}, i dag ${b}. Hvor landede du i fødselslotteriet? (2 min, gratis)`, friend: (top, c, born) => born ? `En, der bor i ${c}, gik fra ${born} ved fødslen til ${top} i dag.` : `En, der bor i ${c}, fik ${top} i fødselslotteriet.`, friendBtn: 'Hvad er dit lod? · 2 min', shh: 'Del dit lod', shp: 'Kun dit samlede resultat og land står på kortet. Aldrig din indkomst eller familie.', doShare: 'Del billede', dl: 'Download', copyLink: 'Kopiér link til scenariet', copied: 'Link kopieret', linkNote: 'Linket indeholder dine svar, så del det kun, hvis du er tryg ved det.',
   shTxt: 'Du kigger på en andens delte lod.', shOwn: 'Test dit eget held', me: 'MIG', tkCountry: c => c,
-  card: {jLab: 'MIN REJSE', born: 'Født', now: 'I dag', lab: 'MIT LOD', who: c => `BOR I ${c.toUpperCase()}`, ppl: n => `Heldigere end ${n} mennesker`, ask: 'Hvad er dit lod?', site: 'How Lucky Are You?'},
+  card: {jLab: 'MIN REJSE', born: 'Født', now: 'I dag', lab: 'MIT LOD', who: c => `BOR I ${c.toUpperCase()}`, ppl: n => `Heldigere end ${n} mennesker`, ask: 'Hvad er dit lod?', quick: '2 MIN · GRATIS · INTET LOGIN', site: 'How Lucky Are You?'},
  }
 };
 const T = () => ({...TXT[LANG], x: X[LANG]});
@@ -1140,8 +1140,8 @@ function renderCard() {
   g.strokeStyle = '#CBBE9F'; g.setLineDash([14, 10]); g.lineWidth = 4; g.beginPath(); g.moveTo(80, y0 + 336); g.lineTo(W - 80, y0 + 336); g.stroke(); g.setLineDash([]);
   g.fillStyle = '#0F1B36'; for (const xx of [80, W - 80]) { g.beginPath(); g.arc(xx, y0 + 336, 18, 0, 7); g.fill(); }
   g.fillStyle = '#6B6253'; g.font = "500 22px 'IBM Plex Mono'"; g.fillText('No. ' + serial(), 130, y0 + 376);
-  g.fillStyle = '#F3EAD7'; g.font = "800 50px 'Big Shoulders Display'"; g.fillText(k.ask.toUpperCase(), 80, H - 70);
-  g.fillStyle = '#E9B949'; g.font = "500 28px 'Work Sans'"; g.textAlign = 'right'; g.fillText(location.host || 'howluckyareyou', W - 80, H - 76); g.textAlign = 'left';
+  g.fillStyle = '#F3EAD7'; g.font = "800 50px 'Big Shoulders Display'"; g.fillText(k.ask.toUpperCase(), 80, H - 92); g.fillStyle = '#B9C1DA'; g.font = "500 24px 'IBM Plex Mono'"; g.fillText(k.quick, 82, H - 50);
+  g.fillStyle = '#E9B949'; g.font = "500 28px 'Work Sans'"; g.textAlign = 'right'; g.fillText(location.host || 'howluckyareyou', W - 80, H - 98); g.textAlign = 'left';
   const su = socialURL(o), st = (jr ? t.x.sJourney(topTxt(o.F[1]), topTxt(o.T[1])) : t.x.sText(topTxt(o.T[1]), pplTxt(o.T[1]))), mob = /Android|iPhone|iPad/i.test(navigator.userAgent);
   const L = [['Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(su)], ['WhatsApp', 'https://wa.me/?text=' + encodeURIComponent(st + ' ' + su)], ['X', 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(st) + '&url=' + encodeURIComponent(su)]];
   if (mob) L.push(['Messenger', 'fb-messenger://share?link=' + encodeURIComponent(su)]);
