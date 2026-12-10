@@ -57,7 +57,7 @@ h1,h2,h3{margin:0;font-family:var(--disp);font-weight:800;text-transform:upperca
 .home h1{font-size:clamp(40px,6.4vw,76px);font-weight:800}
 .home .lead{color:var(--mute);font-size:17px;max-width:40ch;margin:14px 0 22px}
 .globe{display:block;width:100%;max-width:460px;aspect-ratio:1;margin:0 auto;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;border-radius:50%}
-.globe:hover{filter:brightness(1.08)}
+.globe:hover{filter:brightness(1.08)}.globe:focus:not(:focus-visible){outline:none}
 .spinwrap{display:grid;gap:0;justify-items:center}
 .spin{width:min(100%,380px);margin-top:-46px;transform:rotate(-1.5deg)}
 .spin .big{font-size:52px}
@@ -585,7 +585,7 @@ const TXT = {
 
 const X = {
  en: {kicker: 'THE BIRTH LOTTERY', h1: '8.1 billion people entered the birth lottery.', lead: 'Spin to see where a random person lands. Then find out where you did.', start: 'Now test your own luck', spin: 'Spin the lottery', spinAgain: 'Spin again', fine: '2 minutes · no sign-up · nothing is stored',
-  spLab: 'RANDOM DRAW', spPress: 'Tap the globe or press spin', spWhere: (c, b) => `Born in ${c}${b ? ', ' + b : ''}`, spLike: (n, c) => n >= 4 ? `About 1 in ${n} people on Earth is born in ${c}.` : `More than 1 in 4 people on Earth is born here.`, spLike2: (c, p) => `${c}: about ${p} of the world's people.`, spCount: n => `YOUR SPINS: ${n}`, spAvg: t => `AVERAGE: ${t.toUpperCase()}`, poorer: 'poorer half', richer: 'richer half',
+  spLab: 'RANDOM DRAW', spPress: 'Tap a country, or give the globe a spin', spPick: 'YOUR PICK', typical: 'typical person', noData: 'No data for that spot. Try a country.', spWhere: (c, b) => `Born in ${c}${b ? ', ' + b : ''}`, spLike: (n, c) => n >= 4 ? `About 1 in ${n} people on Earth is born in ${c}.` : `More than 1 in 4 people on Earth is born here.`, spLike2: (c, p) => `${c}: about ${p} of the world's people.`, spCount: n => `YOUR SPINS: ${n}`, spAvg: t => `AVERAGE: ${t.toUpperCase()}`, poorer: 'poorer half', richer: 'richer half',
   welcome: t => `Welcome back. Your last ticket: ${t}.`, cont: 'Continue', fresh: 'Start fresh', mlink: 'How it works', back: 'Back',
   qof: (i, n) => `QUESTION ${i} OF ${n}`, see: 'See result', update: 'Update my ticket', live: 'YOUR TICKET SO FAR', sharp: ['Rough guess', 'Getting sharper', 'Pretty sharp', 'Sharp'],
   rLab: 'YOUR TICKET', rWho: (c, a) => `Living in ${c}${a ? ', age ' + a : ''}`, tabs: ['World', c => 'In ' + c, 'Birth luck'], tabLab: ['WORLD', c => c.toUpperCase(), 'BIRTH LUCK'],
@@ -599,7 +599,7 @@ const X = {
   card: {lab: 'MY TICKET', who: c => `LIVING IN ${c.toUpperCase()}`, ppl: n => `Luckier than ${n} people`, ask: 'What’s your ticket?', site: 'How Lucky Are You?'},
  },
  da: {kicker: 'FØDSELSLOTTERIET', h1: '8,1 milliarder mennesker deltog i fødselslotteriet.', lead: 'Drej hjulet og se, hvor et tilfældigt menneske lander. Find så ud af, hvor du landede.', start: 'Test dit eget held', spin: 'Drej lotteriet', spinAgain: 'Drej igen', fine: '2 minutter · ingen login · intet gemmes',
-  spLab: 'TILFÆLDIG TRÆKNING', spPress: 'Tryk på kloden eller på Drej', spWhere: (c, b) => `Født i ${c}${b ? ', ' + b : ''}`, spLike: (n, c) => n >= 4 ? `Ca. 1 ud af ${n} mennesker på jorden bliver født i ${c}.` : `Mere end 1 ud af 4 mennesker på jorden bliver født her.`, spLike2: (c, p) => `${c}: ca. ${p} af verdens befolkning.`, spCount: n => `DINE TRÆK: ${n}`, spAvg: t => `GENNEMSNIT: ${t.toUpperCase()}`, poorer: 'fattigste halvdel', richer: 'rigeste halvdel',
+  spLab: 'TILFÆLDIG TRÆKNING', spPress: 'Tryk på et land, eller giv kloden et skub', spPick: 'DIT VALG', typical: 'typisk person', noData: 'Ingen data for det sted. Prøv et land.', spWhere: (c, b) => `Født i ${c}${b ? ', ' + b : ''}`, spLike: (n, c) => n >= 4 ? `Ca. 1 ud af ${n} mennesker på jorden bliver født i ${c}.` : `Mere end 1 ud af 4 mennesker på jorden bliver født her.`, spLike2: (c, p) => `${c}: ca. ${p} af verdens befolkning.`, spCount: n => `DINE TRÆK: ${n}`, spAvg: t => `GENNEMSNIT: ${t.toUpperCase()}`, poorer: 'fattigste halvdel', richer: 'rigeste halvdel',
   welcome: t => `Velkommen tilbage. Dit sidste lod: ${t}.`, cont: 'Fortsæt', fresh: 'Start forfra', mlink: 'Sådan virker det', back: 'Tilbage',
   qof: (i, n) => `SPØRGSMÅL ${i} AF ${n}`, see: 'Se resultat', update: 'Opdatér mit lod', live: 'DIT LOD INDTIL NU', sharp: ['Groft gæt', 'Skarpere', 'Ret skarpt', 'Skarpt'],
   rLab: 'DIT LOD', rWho: (c, a) => `Bor i ${c}${a ? ', ' + a + ' år' : ''}`, tabs: ['Verden', c => 'I ' + c, 'Fødselsheld'], tabLab: ['VERDEN', c => c.toUpperCase(), 'FØDSELSHELD'],
@@ -788,6 +788,24 @@ function drawGlobes() {
   drawGlobe($('globe'), rot, hi);
   if (S.land) { const n = NUM[S.land], r = centroidRot(n) || [0, 0]; drawGlobe($('rGlobe'), r, n); }
 }
+function turnTo(num) {
+  const target = centroidRot(num); if (!target) return;
+  const from = rot.slice(), dLon = ((target[0] - from[0] + 540) % 360) - 180, t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 600;
+  hi = num;
+  const tick = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); rot = [from[0] + dLon * e, from[1] + (target[1] - from[1]) * e]; drawGlobe($('globe'), rot, hi); if (k < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+function countryAt(gl, cx, cy) {
+  if (!WORLD) return null; const b = gl.getBoundingClientRect(), x = (cx - b.left) / b.width * 500, y = (cy - b.top) / b.height * 500;
+  if ((x - 250) ** 2 + (y - 250) ** 2 > 238 ** 2) return null;
+  const P = d3.geoOrthographic().rotate(rot).translate([250, 250]).scale(238).clipAngle(90), ll = P.invert([x, y]); if (!ll) return null;
+  const f = WORLD.find(w => d3.geoContains(w, ll)); if (!f) return undefined;
+  const code = Object.keys(NUM).find(k => NUM[k] === f.id); return code && C[code] ? code : undefined;
+}
+function pickCountry(code) {
+  const c = C[code], La = landScore(c, '', false, null, null), Tv = .5 * La + .5 * pers(c.so[49], c.sf[49], c.edu[49]);
+  pending = {c: code, p: 50, top: rankCdf(D.cdf.T, Tv), pick: true}; turnTo(NUM[code]); revealSpin();
+}
 function spinTo(num) {
   if (!WORLD) return; const target = centroidRot(num); if (!target) return;
   const from = rot.slice(), dLon = ((target[0] - from[0] + 540) % 360) - 180 + 360, t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1400;
@@ -816,8 +834,8 @@ function doSpin() {
 }
 function revealSpin() {
   const t = T(), x = t.x;
-  if (!pending) { $('spWhere').textContent = x.spPress; $('spTop').textContent = 'TOP ?%'; $('spLike').textContent = ''; }
-  else { const c = C[pending.c]; $('spWhere').textContent = x.spWhere(cname(c), pending.p <= 50 ? x.poorer : x.richer); $('spTop').textContent = topTxt(pending.top).toUpperCase();
+  if (!pending) { $('spLab').textContent = x.spLab; $('spWhere').textContent = x.spPress; $('spTop').textContent = 'TOP ?%'; $('spLike').textContent = ''; }
+  else { const c = C[pending.c]; $('spLab').textContent = pending.pick ? x.spPick : x.spLab; $('spWhere').textContent = x.spWhere(cname(c), pending.pick ? x.typical : pending.p <= 50 ? x.poorer : x.richer); $('spTop').textContent = topTxt(pending.top).toUpperCase();
     const n = Math.round(D.world / c.pop); $('spLike').textContent = n <= 60 ? x.spLike(n, cname(c)) : x.spLike2(cnameCap(c), fmt(c.pop / D.world * 100, c.pop / D.world < .001 ? 2 : 1) + (LANG === 'da' ? ' %' : '%'));
     $('spNo').textContent = 'No. ' + String(Math.round(pending.top * 99871) % 9999999).padStart(7, '0').replace(/(\d)(\d{3})(\d{3})/, '$1 $2 $3'); }
   $('spCount').textContent = x.spCount(spins.length);
@@ -1048,11 +1066,14 @@ $('start').addEventListener('click', () => { editMode = false; step = 0; show('q
 $('spinBtn').addEventListener('click', doSpin);
 { const gl = $('globe'); let drag = null;
   gl.setAttribute('role', 'button'); gl.tabIndex = 0;
-  gl.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, r: rot.slice(), moved: false}; });
-  gl.addEventListener('pointermove', e => { if (!drag || spinning) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  gl.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, r: rot.slice(), moved: false, lx: e.clientX, lt: performance.now(), v: 0}; });
+  gl.addEventListener('pointermove', e => { if (!drag || spinning) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y, now = performance.now();
     if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
+    drag.v = (e.clientX - drag.lx) / Math.max(1, now - drag.lt); drag.lx = e.clientX; drag.lt = now;
     if (drag.moved && WORLD) { rot = [drag.r[0] + dx * .4, Math.max(-60, Math.min(60, drag.r[1] - dy * .4))]; drawGlobe(gl, rot, hi); } });
-  gl.addEventListener('pointerup', () => { const d = drag; drag = null; if (d && !d.moved) doSpin(); });
+  gl.addEventListener('pointerup', e => { const d = drag; drag = null; if (!d || spinning) return;
+    if (!d.moved) { if (!WORLD) return doSpin(); const code = countryAt(gl, e.clientX, e.clientY); if (code) pickCountry(code); else if (code === undefined) $('spLike').textContent = T().x.noData; return; }
+    if (Math.abs(d.v) > .5 && performance.now() - d.lt < 120) doSpin(); });
   gl.addEventListener('pointerleave', () => { drag = null; });
   gl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); doSpin(); } }); }
 $('wCont').addEventListener('click', () => show('result'));
