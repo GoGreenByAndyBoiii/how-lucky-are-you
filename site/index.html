@@ -821,9 +821,9 @@ function pickCountry(code) {
   const c = C[code], La = landScore(c, '', false, null, null), Tv = .5 * La + .5 * pers(c.so[49], c.sf[49], c.edu[49]);
   pending = {c: code, p: 50, top: rankCdf(D.cdf.T, Tv), pick: true}; turnTo(NUM[code]); revealSpin();
 }
-function spinTo(num) {
-  if (!WORLD) return; const target = centroidRot(num); if (!target) return;
-  const from = rot.slice(), dLon = ((target[0] - from[0] + 540) % 360) - 180 + 360, t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1400;
+function spinTo(num, dir) {
+  const target = WORLD && centroidRot(num); if (!target) { spinning = false; revealSpin(); return; }
+  const base = ((target[0] - from0() + 540) % 360) - 180, from = rot.slice(), dLon = (dir < 0 ? base - 360 : base + 360), t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1400;
   hi = null;
   const tick = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); rot = [from[0] + dLon * e, from[1] + (target[1] - from[1]) * e]; if (k >= 1) hi = num; drawGlobe($('globe'), rot, hi); if (k < 1) requestAnimationFrame(tick); else { spinning = false; revealSpin(); } };
   requestAnimationFrame(tick);
@@ -841,12 +841,13 @@ function drawSpin() {
 }
 let spinning = false;
 function autoSpin() { pending = drawSpin(); pending.auto = true; spinning = true; spinTo(NUM[pending.c]); }
-function doSpin() {
+const from0 = () => rot[0];
+function doSpin(dir) {
   if (spinning) return;
   pending = drawSpin(); spins.push({c: pending.c, top: pending.top}); spins = spins.slice(-200);
   try { localStorage.setItem('hlay-spins', JSON.stringify(spins)); } catch (e) {}
   $('spWhere').textContent = '…'; $('spTop').textContent = '···'; $('spLike').textContent = '';
-  if (WORLD) { spinning = true; spinTo(NUM[pending.c]); } else revealSpin();
+  if (WORLD) { spinning = true; spinTo(NUM[pending.c], dir); } else revealSpin();
 }
 function revealSpin() {
   const t = T(), x = t.x;
@@ -1100,15 +1101,19 @@ $('start').addEventListener('click', () => { editMode = false; step = 0; show('q
 $('spinBtn').addEventListener('click', doSpin);
 { const gl = $('globe'); let drag = null;
   gl.setAttribute('role', 'button'); gl.tabIndex = 0;
-  gl.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, r: rot.slice(), moved: false, lx: e.clientX, lt: performance.now(), v: 0}; });
+  gl.addEventListener('pointerdown', e => { if (spinning) { drag = null; return; }
+    drag = {x: e.clientX, y: e.clientY, r: rot.slice(), moved: false, s: [[performance.now(), e.clientX]]};
+    try { gl.setPointerCapture(e.pointerId); } catch (err) {} });
   gl.addEventListener('pointermove', e => { if (!drag || spinning) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y, now = performance.now();
     if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
-    drag.v = (e.clientX - drag.lx) / Math.max(1, now - drag.lt); drag.lx = e.clientX; drag.lt = now;
+    drag.s.push([now, e.clientX]); while (drag.s.length > 2 && now - drag.s[0][0] > 120) drag.s.shift();
     if (drag.moved && WORLD) { rot = [drag.r[0] + dx * .4, Math.max(-60, Math.min(60, drag.r[1] - dy * .4))]; drawGlobe(gl, rot, hi); } });
-  gl.addEventListener('pointerup', e => { const d = drag; drag = null; gl.blur(); if (!d || spinning) return;
+  const endDrag = e => { const d = drag; drag = null; gl.blur(); if (!d || spinning) return;
     if (!d.moved) { if (!WORLD) return doSpin(); const code = countryAt(gl, e.clientX, e.clientY); if (code) pickCountry(code); else if (code === undefined) $('spLike').textContent = T().x.noData; return; }
-    if (Math.abs(d.v) > .5 && performance.now() - d.lt < 120) doSpin(); });
-  gl.addEventListener('pointerleave', () => { drag = null; });
+    const now = performance.now(), recent = d.s.filter(p => now - p[0] < 140);
+    if (recent.length >= 2) { const a = recent[0], b = recent[recent.length - 1], v = (b[1] - a[1]) / Math.max(16, b[0] - a[0]); if (Math.abs(v) > .25) doSpin(Math.sign(v)); } };
+  gl.addEventListener('pointerup', endDrag);
+  gl.addEventListener('pointercancel', () => { drag = null; });
   gl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); doSpin(); } }); }
 $('wCont').addEventListener('click', () => show('result'));
 $('wFresh').addEventListener('click', () => { const land = S.land; Object.assign(S, S0); S.land = land; save(); step = 0; show('quiz'); });
