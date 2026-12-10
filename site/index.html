@@ -64,7 +64,7 @@ h1,h2,h3{margin:0;font-family:var(--disp);font-weight:800;text-transform:upperca
 .actions{display:grid;gap:10px;max-width:380px}
 .welcome{background:var(--panel);border-radius:12px;padding:14px 16px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;max-width:460px}
 .fine{font-size:12px;color:var(--mute);margin:10px 0 0}
-@media(max-width:820px){.home{grid-template-columns:minmax(0,1fr);gap:14px}.home>div:first-child{display:contents}.home .welcome,.home .mono,.home h1,.home .lead{order:1}.home .lead{margin:0}.home .spinwrap{order:2}.home .actions{order:3;max-width:none}.home .fine{order:4;margin:0}.home h1{font-size:44px}.globe{max-width:230px}.spin{margin-top:-40px}}
+@media(max-width:820px){.home{grid-template-columns:minmax(0,1fr);gap:14px}.home>div:first-child{display:contents}.home .welcome,.home .mono,.home h1,.home .lead{order:1}.home .lead{margin:0}.home .spinwrap{order:2}.home .actions{order:3;max-width:none}.home .fine{order:4;margin:0}.home h1{font-size:clamp(32px,11vw,44px);overflow-wrap:anywhere}.globe{max-width:230px}.spin{margin-top:-40px}}
 
 /* quiz */
 .qbar{position:sticky;top:0;z-index:5;background:var(--night);border-bottom:1px solid var(--hair);padding:10px 0}
@@ -102,7 +102,7 @@ h1,h2,h3{margin:0;font-family:var(--disp);font-weight:800;text-transform:upperca
 
 /* result */
 .res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;padding:10px 0 40px}
-.res .tk .big{font-size:clamp(56px,15vw,88px)}
+.res .tk .big{font-size:clamp(48px,13vw,88px)}
 .rglobe{width:110px;height:110px;flex:none}
 .tabs{display:flex;background:var(--panel);border-radius:10px;padding:4px;gap:4px;margin:22px 0 0}
 .tabs button{flex:1;border:0;border-radius:7px;background:transparent;min-height:40px;cursor:pointer;font-size:13px}
@@ -593,7 +593,7 @@ const X = {
   hAns: 'Your answers', hAnsS: 'Tap to change', more: n => `+ ${n} more for a sharper result`, hWi: 'What if…', hTk: 'Your tickets', hTkS: 'Saved on this device only', keep: 'Keep this ticket', kept: 'Kept',
   wi: ['…you grew up somewhere else?', '…your parents had been poor?', '…you were the other gender?', '…the lottery chose for you? Spin'], wiName: ['GREW UP ELSEWHERE', 'POOR PARENTS', 'OTHER GENDER'],
   cantS: "What this can't see", cantP: "Only a few things that can be counted. Not your own health, what you've been through, the people around you or how you feel about your life. Those often matter more than any of this.",
-  toShare: 'Share this ticket', edit: 'Edit answers', over: 'Start over', undo: 'Undo', cleared: 'Started over.', changed: 'Scenario changed. Your previous ticket is kept below.',
+  toShare: 'Share this ticket', edit: 'Edit answers', over: 'Start over', undo: 'Undo', cleared: 'Started over.', changed: (a, b) => `Was ${a}, now ${b}. Your previous ticket is kept below.`,
   shh: 'Share your ticket', shp: 'Only your overall result and country are on the card. Never your income or family.', doShare: 'Share image', dl: 'Download', copyLink: 'Copy link to this scenario', copied: 'Link copied', linkNote: "The link contains your answers, so only share it if you're happy with that.",
   shTxt: "You're looking at someone's shared ticket.", shOwn: 'Test your own luck', me: 'ME', tkCountry: c => c,
   card: {lab: 'MY TICKET', who: c => `LIVING IN ${c.toUpperCase()}`, ppl: n => `Luckier than ${n} people`, ask: 'What’s your ticket?', site: 'How Lucky Are You?'},
@@ -607,7 +607,7 @@ const X = {
   hAns: 'Dine svar', hAnsS: 'Tryk for at ændre', more: n => `+ ${n} mere for et skarpere resultat`, hWi: 'Hvad hvis…', hTk: 'Dine lodder', hTkS: 'Gemmes kun på denne enhed', keep: 'Gem dette lod', kept: 'Gemt',
   wi: ['…du var vokset op et andet sted?', '…dine forældre havde været fattige?', '…du var det andet køn?', '…lotteriet valgte for dig? Drej'], wiName: ['VOKSET OP ANDETSTEDS', 'FATTIGE FORÆLDRE', 'ANDET KØN'],
   cantS: 'Det kan vi ikke se', cantP: 'Kun nogle få ting, der kan tælles. Ikke dit eget helbred, hvad du har været igennem, menneskene omkring dig eller hvordan du har det med dit liv. Det betyder ofte mere end alt det her.',
-  toShare: 'Del dette lod', edit: 'Ret svar', over: 'Start forfra', undo: 'Fortryd', cleared: 'Startet forfra.', changed: 'Scenariet er ændret. Dit forrige lod er gemt nedenfor.',
+  toShare: 'Del dette lod', edit: 'Ret svar', over: 'Start forfra', undo: 'Fortryd', cleared: 'Startet forfra.', changed: (a, b) => `Før ${a}, nu ${b}. Dit forrige lod er gemt nedenfor.`,
   shh: 'Del dit lod', shp: 'Kun dit samlede resultat og land står på kortet. Aldrig din indkomst eller familie.', doShare: 'Del billede', dl: 'Download', copyLink: 'Kopiér link til scenariet', copied: 'Link kopieret', linkNote: 'Linket indeholder dine svar, så del det kun, hvis du er tryg ved det.',
   shTxt: 'Du kigger på en andens delte lod.', shOwn: 'Test dit eget held', me: 'MIG', tkCountry: c => c,
   card: {lab: 'MIT LOD', who: c => `BOR I ${c.toUpperCase()}`, ppl: n => `Heldigere end ${n} mennesker`, ask: 'Hvad er dit lod?', site: 'How Lucky Are You?'},
@@ -1005,15 +1005,16 @@ $('stack').addEventListener('click', e => {
   const b = e.target.closest('[data-k]'); if (b) { Object.assign(S, S0, TK[Number(b.dataset.k)].s); touched(); renderResult(); }
 });
 $('saveTk').addEventListener('click', () => { keepTicket(); renderStack(); });
-function scenario(name, fn) {
-  const before = snapshot(); keepTicket();
+function scenario(name, fn, tb) {
+  const before = snapshot(); keepTicket(); if (tb) tab = tb;
+  const val = () => { const o = compute(); return topTxt(tab === 'F' ? o.F[1] : tab === 'E' ? o.E : o.T[1]); }, a = val();
   fn(); touched(); keepTicket(name); renderResult();
-  toast(T().x.changed, T().x.undo, () => { Object.assign(S, S0, before); touched(); renderResult(); });
+  toast(T().x.changed(a, val()), T().x.undo, () => { Object.assign(S, S0, before); touched(); renderResult(); });
 }
 $('whatif').addEventListener('click', e => {
   const b = e.target.closest('[data-w]'); if (!b) return; const i = Number(b.dataset.w), x = T().x;
   if (i === 0) { keepTicket(); editMode = true; goStep('grew'); }
-  if (i === 1) scenario(x.wiName[1], () => { S.findP = 10; S.find = null; S.fformP = 10; S.fform = null; S.hjaelp = 'nej'; });
+  if (i === 1) scenario(x.wiName[1], () => { S.findP = 10; S.find = null; S.fformP = 10; S.fform = null; S.hjaelp = 'nej'; }, 'F');
   if (i === 2) scenario(x.wiName[2], () => { S.koen = S.koen === 'kvinde' ? 'mand' : 'kvinde'; });
   if (i === 3) { show('home'); doSpin(); }
 });
