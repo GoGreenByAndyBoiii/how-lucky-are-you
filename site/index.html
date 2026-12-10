@@ -305,7 +305,7 @@ footer p{margin:4px 0;max-width:80ch}
 <!-- METHOD -->
 <div id="vMethod" hidden>
   <main class="wrap">
-    <button class="btn small" type="button" id="mBack" style="margin:6px 0 10px">← Back</button>
+    <button class="btn small" type="button" id="mBack" style="margin:6px 0 10px">Back</button>
     <section class="band method" id="method">
  <div class="wrap">
   <div data-lang="en">
@@ -585,7 +585,7 @@ const TXT = {
 const X = {
  en: {kicker: 'THE BIRTH LOTTERY', h1: '8.1 billion people entered the birth lottery.', lead: 'Spin to see where a random person lands. Then find out where you did.', start: 'Now test your own luck', spin: 'Spin the lottery', spinAgain: 'Spin again', fine: '2 minutes · no sign-up · nothing is stored',
   spLab: 'RANDOM DRAW', spPress: 'Press spin to draw a random birth', spWhere: (c, b) => `Born in ${c}${b ? ', ' + b : ''}`, spLike: (n, c) => n >= 4 ? `About 1 in ${n} people on Earth is born in ${c}.` : `More than 1 in 4 people on Earth is born here.`, spLike2: (c, p) => `${c}: about ${p} of the world's people.`, spCount: n => `YOUR SPINS: ${n}`, spAvg: t => `AVERAGE: ${t.toUpperCase()}`, poorer: 'poorer half', richer: 'richer half',
-  welcome: t => `Welcome back. Your last ticket: ${t}.`, cont: 'Continue', fresh: 'Start fresh', mlink: 'How it works', back: '← Back',
+  welcome: t => `Welcome back. Your last ticket: ${t}.`, cont: 'Continue', fresh: 'Start fresh', mlink: 'How it works', back: 'Back',
   qof: (i, n) => `QUESTION ${i} OF ${n}`, see: 'See result', update: 'Update my ticket', live: 'YOUR TICKET SO FAR', sharp: ['Rough guess', 'Getting sharper', 'Pretty sharp', 'Sharp'],
   rLab: 'YOUR TICKET', rWho: (c, a) => `Living in ${c}${a ? ', age ' + a : ''}`, tabs: ['World', c => 'In ' + c, 'Birth luck'], tabLab: ['WORLD', c => c.toUpperCase(), 'BIRTH LUCK'],
   people: n => `Luckier than ${n} people`, inC: (n, c) => `Luckier than ${n} in ${c}`, birthP: n => `Born luckier than ${n} people`,
@@ -599,7 +599,7 @@ const X = {
  },
  da: {kicker: 'FØDSELSLOTTERIET', h1: '8,1 milliarder mennesker deltog i fødselslotteriet.', lead: 'Drej hjulet og se, hvor et tilfældigt menneske lander. Find så ud af, hvor du landede.', start: 'Test dit eget held', spin: 'Drej lotteriet', spinAgain: 'Drej igen', fine: '2 minutter · ingen login · intet gemmes',
   spLab: 'TILFÆLDIG TRÆKNING', spPress: 'Tryk for at trække en tilfældig fødsel', spWhere: (c, b) => `Født i ${c}${b ? ', ' + b : ''}`, spLike: (n, c) => n >= 4 ? `Ca. 1 ud af ${n} mennesker på jorden bliver født i ${c}.` : `Mere end 1 ud af 4 mennesker på jorden bliver født her.`, spLike2: (c, p) => `${c}: ca. ${p} af verdens befolkning.`, spCount: n => `DINE TRÆK: ${n}`, spAvg: t => `GENNEMSNIT: ${t.toUpperCase()}`, poorer: 'fattigste halvdel', richer: 'rigeste halvdel',
-  welcome: t => `Velkommen tilbage. Dit sidste lod: ${t}.`, cont: 'Fortsæt', fresh: 'Start forfra', mlink: 'Sådan virker det', back: '← Tilbage',
+  welcome: t => `Velkommen tilbage. Dit sidste lod: ${t}.`, cont: 'Fortsæt', fresh: 'Start forfra', mlink: 'Sådan virker det', back: 'Tilbage',
   qof: (i, n) => `SPØRGSMÅL ${i} AF ${n}`, see: 'Se resultat', update: 'Opdatér mit lod', live: 'DIT LOD INDTIL NU', sharp: ['Groft gæt', 'Skarpere', 'Ret skarpt', 'Skarpt'],
   rLab: 'DIT LOD', rWho: (c, a) => `Bor i ${c}${a ? ', ' + a + ' år' : ''}`, tabs: ['Verden', c => 'I ' + c, 'Fødselsheld'], tabLab: ['VERDEN', c => c.toUpperCase(), 'FØDSELSHELD'],
   people: n => `Heldigere end ${n} mennesker`, inC: (n, c) => `Heldigere end ${n} i ${c}`, birthP: n => `Født heldigere end ${n} mennesker`,
