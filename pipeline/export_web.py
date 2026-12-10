@@ -9,6 +9,12 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "model.py")).
 
 da = Locale("da"); en = Locale("en")
 ppp = wb("PA.NUS.PRVT.PP")
+# Lande uden PPP-faktor hos Verdensbanken: (faktor, valuta). Faktor = prisniveau (nominelt BNP / PPP-BNP, IMF 2025)
+# gange kurs. Venezuela, Yemen, Cuba og Nordkorea spoerges i USD (hoej inflation / dollariseret).
+PPP_FALLBACK = {"TWN": (14.6, "TWD"), "VEN": (0.4, "USD"), "YEM": (0.26, "USD"), "CUB": (0.4, "USD"), "PRK": (0.4, "USD")}
+for _c, (_f, _cur) in PPP_FALLBACK.items():
+    if _c not in ppp.index:
+        ppp[_c] = _f
 US_INFL = 1.21   # amerikansk prisudvikling 2021 -> 2026 (CPI 2024/2021 = 1,16, plus ca. 2,5 %/aar)
 
 def r3(x):
@@ -110,6 +116,7 @@ for c in countries:
         cur = get_territory_currencies(a2)[0]
     except Exception:
         cur = "USD"
+    if c in PPP_FALLBACK: cur = PPP_FALLBACK[c][1]
     sOek = wpct(Gp.inc.values, PW, INC[c]); sForm = wpct(Gp.form.values, PW, FORM[c])
     out.append({
         "c": c, "a2": a2, "n": name, "ne": NICE_EN.get(c) or en.territories.get(a2) or pycountry.countries.get(alpha_3=c).name, "cur": cur, "ppp": r3(ppp[c]), "pop": int(ind.at[c, "pop"]),

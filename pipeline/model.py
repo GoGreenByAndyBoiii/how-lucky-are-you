@@ -49,6 +49,13 @@ def wpct(values, weights, x):
 # ---------------- befolkning og BNP ----------------
 pop = owid("population", years=(2020, 2026))
 gdp = owid("gdp-per-capita-worldbank")
+# Lande uden BNP pr. indbygger fra Verdensbanken. IMF WEO 2025 (PPP, loebende $) omregnet til 2021-$ med faktor 0,89
+# (= Verdensbanken/IMF for Danmark og Indien). Cuba og Nordkorea findes ikke hos IMF: grove skoen ud fra
+# CIA World Factbook og Bank of Korea, markeret som usikre i metoden.
+GDP_FALLBACK = {"TWN": 80510 * .89, "VEN": 8190 * .89, "YEM": 1600 * .89, "ERI": 1820 * .89, "CUB": 8000, "PRK": 1700}
+for _c, _v in GDP_FALLBACK.items():
+    if _c not in gdp.index:
+        gdp[_c] = _v
 
 # ---------------- 1. indkomstfordeling ----------------
 P = np.arange(1, 101) - 0.5
