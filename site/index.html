@@ -28,6 +28,7 @@ h1,h2,h3{margin:0;font-family:var(--disp);font-weight:800;text-transform:upperca
 .btn:hover{border-color:var(--cream);color:var(--cream)}
 .btn.gold{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:600}
 .btn.gold:hover{background:#f2c95f}
+#start::after{content:'\2192';font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 .btn.small{min-height:40px;padding:0 14px;font-size:14px;border-radius:999px;white-space:nowrap}
 .chip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:13px}
 .chip:hover{border-color:var(--cream)}
@@ -196,7 +197,7 @@ footer p{margin:4px 0;max-width:80ch}
       <h1 id="h1">8.1 billion people entered the birth lottery.</h1>
       <p class="lead" id="lead">Spin to see where a random person lands. Then find out where you did.</p>
       <div class="actions">
-        <button class="btn gold" type="button" id="start">Now test your own luck →</button>
+        <button class="btn gold" type="button" id="start">Now test your own luck</button>
         <button class="btn" type="button" id="spinBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4v6h6"/><path d="M20 20v-6h-6"/><path d="M5.5 15a7 7 0 0 0 12 2.5M18.5 9a7 7 0 0 0-12-2.5"/></svg><span id="spinTxt">Spin the lottery</span></button>
       </div>
       <p class="fine" id="fine">2 minutes · no sign-up · nothing is stored</p>
@@ -582,7 +583,7 @@ const TXT = {
 
 
 const X = {
- en: {kicker: 'THE BIRTH LOTTERY', h1: '8.1 billion people entered the birth lottery.', lead: 'Spin to see where a random person lands. Then find out where you did.', start: 'Now test your own luck →', spin: 'Spin the lottery', spinAgain: 'Spin again', fine: '2 minutes · no sign-up · nothing is stored',
+ en: {kicker: 'THE BIRTH LOTTERY', h1: '8.1 billion people entered the birth lottery.', lead: 'Spin to see where a random person lands. Then find out where you did.', start: 'Now test your own luck', spin: 'Spin the lottery', spinAgain: 'Spin again', fine: '2 minutes · no sign-up · nothing is stored',
   spLab: 'RANDOM DRAW', spPress: 'Press spin to draw a random birth', spWhere: (c, b) => `Born in ${c}${b ? ', ' + b : ''}`, spLike: (n, c) => n >= 4 ? `About 1 in ${n} people on Earth is born in ${c}.` : `More than 1 in 4 people on Earth is born here.`, spLike2: (c, p) => `${c}: about ${p} of the world's people.`, spCount: n => `YOUR SPINS: ${n}`, spAvg: t => `AVERAGE: ${t.toUpperCase()}`, poorer: 'poorer half', richer: 'richer half',
   welcome: t => `Welcome back. Your last ticket: ${t}.`, cont: 'Continue', fresh: 'Start fresh', mlink: 'How it works', back: '← Back',
   qof: (i, n) => `QUESTION ${i} OF ${n}`, see: 'See result', update: 'Update my ticket', live: 'YOUR TICKET SO FAR', sharp: ['Rough guess', 'Getting sharper', 'Pretty sharp', 'Sharp'],
@@ -596,7 +597,7 @@ const X = {
   shTxt: "You're looking at someone's shared ticket.", shOwn: 'Test your own luck', me: 'ME', tkCountry: c => c,
   card: {lab: 'MY TICKET', who: c => `LIVING IN ${c.toUpperCase()}`, ppl: n => `Luckier than ${n} people`, ask: 'What’s your ticket?', site: 'How Lucky Are You?'},
  },
- da: {kicker: 'FØDSELSLOTTERIET', h1: '8,1 milliarder mennesker deltog i fødselslotteriet.', lead: 'Drej hjulet og se, hvor et tilfældigt menneske lander. Find så ud af, hvor du landede.', start: 'Test dit eget held →', spin: 'Drej lotteriet', spinAgain: 'Drej igen', fine: '2 minutter · ingen login · intet gemmes',
+ da: {kicker: 'FØDSELSLOTTERIET', h1: '8,1 milliarder mennesker deltog i fødselslotteriet.', lead: 'Drej hjulet og se, hvor et tilfældigt menneske lander. Find så ud af, hvor du landede.', start: 'Test dit eget held', spin: 'Drej lotteriet', spinAgain: 'Drej igen', fine: '2 minutter · ingen login · intet gemmes',
   spLab: 'TILFÆLDIG TRÆKNING', spPress: 'Tryk for at trække en tilfældig fødsel', spWhere: (c, b) => `Født i ${c}${b ? ', ' + b : ''}`, spLike: (n, c) => n >= 4 ? `Ca. 1 ud af ${n} mennesker på jorden bliver født i ${c}.` : `Mere end 1 ud af 4 mennesker på jorden bliver født her.`, spLike2: (c, p) => `${c}: ca. ${p} af verdens befolkning.`, spCount: n => `DINE TRÆK: ${n}`, spAvg: t => `GENNEMSNIT: ${t.toUpperCase()}`, poorer: 'fattigste halvdel', richer: 'rigeste halvdel',
   welcome: t => `Velkommen tilbage. Dit sidste lod: ${t}.`, cont: 'Fortsæt', fresh: 'Start forfra', mlink: 'Sådan virker det', back: '← Tilbage',
   qof: (i, n) => `SPØRGSMÅL ${i} AF ${n}`, see: 'Se resultat', update: 'Opdatér mit lod', live: 'DIT LOD INDTIL NU', sharp: ['Groft gæt', 'Skarpere', 'Ret skarpt', 'Skarpt'],
