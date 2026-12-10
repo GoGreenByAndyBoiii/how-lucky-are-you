@@ -8,6 +8,13 @@
 <meta property="og:title" content="How Lucky Are You? The birth lottery">
 <meta property="og:description" content="Spin the birth lottery, then see roughly where you landed among 8.1 billion people.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://howluckyareyou.org/">
+<meta property="og:image" content="https://howluckyareyou.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="8.1 billion people entered the birth lottery. Where did you land?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://howluckyareyou.org/og.png">
 <meta name="theme-color" content="#0F1B36">
 <meta name="claude:search" content="How Lucky Are You: an interactive birth lottery. Spin a random birth weighted by population, then answer optional questions (country, where you grew up, age, income, wealth, education, parents) to see roughly where you rank among the world's 8 billion people, shown as a lottery ticket. Try what-if scenarios, collect tickets, share a ticket card. English and Danish.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -177,6 +184,9 @@ h1,h2,h3{margin:0;font-family:var(--disp);font-weight:800;text-transform:upperca
 .tscroll{overflow-x:auto}
 footer{border-top:1px solid var(--hair);padding:20px 0 40px;font-size:13px;color:var(--mute)}
 footer p{margin:4px 0;max-width:80ch}
+.morea summary{list-style:none;cursor:pointer;margin-top:4px}.morea summary::-webkit-details-marker{display:none}.morea[open] summary{display:none}
+.sharebar{position:fixed;left:0;right:0;bottom:0;z-index:7;padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--night) 35%)}.sharebar .btn{width:100%}.sharebar.away{display:none}
+@media(min-width:821px){.sharebar{display:none!important}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;background:var(--cream);color:var(--ink);border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.4);font-size:14px}
 .toast button{border:0;background:var(--ink);color:var(--cream);border-radius:8px;min-height:36px;padding:0 12px;cursor:pointer}
 </style>
@@ -298,7 +308,7 @@ footer p{margin:4px 0;max-width:80ch}
     </section>
     <section class="areas">
       <div><h2 id="ah">How your country does</h2><p id="ap"></p></div>
-      <div class="rows" id="rows"></div>
+      <details class="morea" id="moreA"><summary class="btn small" id="moreAs">See all 12 areas</summary><div class="rows" id="rows" style="margin-top:12px"></div></details>
     </section>
   </main>
 </div>
@@ -424,6 +434,7 @@ footer p{margin:4px 0;max-width:80ch}
 </div>
 
 <footer><div class="wrap"><p id="f1"></p><p id="f2"></p><p id="status">Loading data …</p></div></footer>
+<div class="sharebar" id="shareBar" hidden><button type="button" class="btn gold" id="shareBarB">Share this ticket</button></div>
 <div class="toast" id="toast" hidden role="status"><span id="toastT"></span><button type="button" id="toastB"></button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/d3-array@3/dist/d3-array.min.js" defer></script>
@@ -587,7 +598,7 @@ const X = {
  en: {kicker: 'THE BIRTH LOTTERY', h1: '8.1 billion people entered the birth lottery.', lead: 'Spin to see where a random person lands. Then find out where you did.', start: 'Now test your own luck', spin: 'Spin the lottery', spinAgain: 'Spin again', fine: '2 minutes · no sign-up · nothing is stored',
   spLab: 'RANDOM DRAW', spPress: 'Tap a country, or give the globe a spin', spPick: 'YOUR PICK', typical: 'typical person', noData: 'No data for that spot. Try a country.', spWhere: (c, b) => `Born in ${c}${b ? ', ' + b : ''}`, spLike: (n, c) => n >= 4 ? `About 1 in ${n} people on Earth is born in ${c}.` : `More than 1 in 4 people on Earth is born here.`, spLike2: (c, p) => `${c}: about ${p} of the world's people.`, spCount: n => `YOUR SPINS: ${n}`, spAvg: t => `AVERAGE: ${t.toUpperCase()}`, poorer: 'poorer half of the country', richer: 'richer half of the country',
   welcome: t => `Welcome back. Your last ticket: ${t}.`, cont: 'Continue', fresh: 'Start fresh', mlink: 'How it works', back: 'Back',
-  qof: (i, n) => `QUESTION ${i} OF ${n}`, see: 'See result', update: 'Update my ticket', live: 'YOUR TICKET SO FAR', sharp: ['Rough guess', 'Getting sharper', 'Pretty sharp', 'Sharp'],
+  qof: (i, n) => `QUESTION ${i} OF ${n}`, cpKick: 'HALFWAY CHECK', cpH: (a, b) => `You're somewhere in the top ${a}–${b}%.`, cpP: 'That is already a fair guess. The money questions narrow it down the most, and every one is optional.', cpGo: 'Make it sharper', shareBar: 'Share this ticket', moreAreas: 'See all 12 areas', see: 'See result', update: 'Update my ticket', live: 'YOUR TICKET SO FAR', sharp: ['Rough guess', 'Getting sharper', 'Pretty sharp', 'Sharp'],
   rLab: 'YOUR TICKET', rWho: (c, a) => `Living in ${c}${a ? ', age ' + a : ''}`, tabs: ['World', c => 'In ' + c, 'Birth luck'], tabLab: ['WORLD', c => c.toUpperCase(), 'BIRTH LUCK'],
   people: n => `Luckier than ${n} people`, inC: (n, c) => `Luckier than ${n} in ${c}`, birthP: n => `Born luckier than ${n} people`,
   hAns: 'Your answers', hAnsS: 'Tap to change', more: n => `+ ${n} more for a sharper result`, hWi: 'What if…', hTk: 'Your tickets', hTkS: 'Saved on this device only', keep: 'Keep this ticket', kept: 'Kept',
@@ -601,7 +612,7 @@ const X = {
  da: {kicker: 'FØDSELSLOTTERIET', h1: '8,1 milliarder mennesker deltog i fødselslotteriet.', lead: 'Drej hjulet og se, hvor et tilfældigt menneske lander. Find så ud af, hvor du landede.', start: 'Test dit eget held', spin: 'Drej lotteriet', spinAgain: 'Drej igen', fine: '2 minutter · ingen login · intet gemmes',
   spLab: 'TILFÆLDIG TRÆKNING', spPress: 'Tryk på et land, eller giv kloden et skub', spPick: 'DIT VALG', typical: 'typisk person', noData: 'Ingen data for det sted. Prøv et land.', spWhere: (c, b) => `Født i ${c}${b ? ', ' + b : ''}`, spLike: (n, c) => n >= 4 ? `Ca. 1 ud af ${n} mennesker på jorden bliver født i ${c}.` : `Mere end 1 ud af 4 mennesker på jorden bliver født her.`, spLike2: (c, p) => `${c}: ca. ${p} af verdens befolkning.`, spCount: n => `DINE TRÆK: ${n}`, spAvg: t => `GENNEMSNIT: ${t.toUpperCase()}`, poorer: 'fattigste halvdel i landet', richer: 'rigeste halvdel i landet',
   welcome: t => `Velkommen tilbage. Dit sidste lod: ${t}.`, cont: 'Fortsæt', fresh: 'Start forfra', mlink: 'Sådan virker det', back: 'Tilbage',
-  qof: (i, n) => `SPØRGSMÅL ${i} AF ${n}`, see: 'Se resultat', update: 'Opdatér mit lod', live: 'DIT LOD INDTIL NU', sharp: ['Groft gæt', 'Skarpere', 'Ret skarpt', 'Skarpt'],
+  qof: (i, n) => `SPØRGSMÅL ${i} AF ${n}`, cpKick: 'HALVVEJS', cpH: (a, b) => `Du er et sted i top ${a}–${b} %.`, cpP: 'Det er allerede et fair gæt. Spørgsmålene om penge gør det mest præcist, og alle er valgfrie.', cpGo: 'Gør det skarpere', shareBar: 'Del dette lod', moreAreas: 'Se alle 12 områder', see: 'Se resultat', update: 'Opdatér mit lod', live: 'DIT LOD INDTIL NU', sharp: ['Groft gæt', 'Skarpere', 'Ret skarpt', 'Skarpt'],
   rLab: 'DIT LOD', rWho: (c, a) => `Bor i ${c}${a ? ', ' + a + ' år' : ''}`, tabs: ['Verden', c => 'I ' + c, 'Fødselsheld'], tabLab: ['VERDEN', c => c.toUpperCase(), 'FØDSELSHELD'],
   people: n => `Heldigere end ${n} mennesker`, inC: (n, c) => `Heldigere end ${n} i ${c}`, birthP: n => `Født heldigere end ${n} mennesker`,
   hAns: 'Dine svar', hAnsS: 'Tryk for at ændre', more: n => `+ ${n} mere for et skarpere resultat`, hWi: 'Hvad hvis…', hTk: 'Dine lodder', hTkS: 'Gemmes kun på denne enhed', keep: 'Gem dette lod', kept: 'Gemt',
@@ -617,6 +628,7 @@ const T = () => ({...TXT[LANG], x: X[LANG]});
 const loc = () => LANG === 'da' ? 'da-DK' : 'en-US';
 const fmt = (x, d) => x.toLocaleString(loc(), {minimumFractionDigits: d, maximumFractionDigits: d});
 const topTxt = x => { const t = Math.max(0.1, 100 - x); return 'top ' + (t < 10 ? fmt(t, 1) : fmt(Math.round(t), 0)) + (LANG === 'da' ? ' %' : '%'); };
+const rnd = v => v < 10 ? fmt(v, 1) : fmt(Math.round(v), 0);
 const pplTxt = r => { const n = r / 100 * D.world; return n >= 1e9 ? fmt(n / 1e9, 1) + ' ' + T().bn : fmt(Math.round(n / 1e6), 0) + ' ' + T().mn; };
 const THE = new Set(['US', 'GB', 'NL', 'PH', 'AE', 'CD', 'CF', 'DO', 'BS', 'GM', 'KM', 'MV', 'SB', 'MH']);
 const cname = c => LANG === 'da' ? c.n : (THE.has(c.a2) ? 'the ' : '') + c.ne;
@@ -748,6 +760,7 @@ function facts(o, c) {
 /* ---------- views ---------- */
 function show(v) {
   view = v;
+  $('shareBar').hidden = v !== 'result';
   for (const [id, k] of [['vHome', 'home'], ['vQuiz', 'quiz'], ['vRes', 'result'], ['vMethod', 'method']]) $(id).hidden = k !== v;
   window.scrollTo({top: 0});
   if (v === 'quiz') renderQ();
@@ -825,6 +838,7 @@ function drawSpin() {
   return {c: c.c, p, top: rankCdf(D.cdf.T, Tv)};
 }
 let spinning = false;
+function autoSpin() { pending = drawSpin(); pending.auto = true; spinning = true; spinTo(NUM[pending.c]); }
 function doSpin() {
   if (spinning) return;
   pending = drawSpin(); spins.push({c: pending.c, top: pending.top}); spins = spins.slice(-200);
@@ -853,10 +867,11 @@ function renderHome() {
 const SEE = () => editMode ? T().x.update : T().x.see;
 function chipList(target, cur) {
   const t = T();
-  return QS.filter(answered).filter(q => q !== 'region' || C[S.land].reg).map(q => `<button type="button" class="chip" data-go="${q}"${q === cur ? ' style="border-color:var(--gold)"' : ''}>${esc(target === 'r' && q === 'land' ? cnameCap(C[S.land]) : (q === 'land' ? cnameCap(C[S.land]) : t.ans[q] + ': ' + ansText(q)))} ✎</button>`).join('');
+  return QS.filter(answered).filter(q => !skipQ(q)).map(q => `<button type="button" class="chip" data-go="${q}"${q === cur ? ' style="border-color:var(--gold)"' : ''}>${esc(target === 'r' && q === 'land' ? cnameCap(C[S.land]) : (q === 'land' ? cnameCap(C[S.land]) : t.ans[q] + ': ' + ansText(q)))} ✎</button>`).join('');
 }
 function renderQ() {
-  if (QS[step] === 'region' && !C[S.land].reg) { step = Math.max(0, Math.min(QS.length - 1, step + navDir)); }
+  while (skipQ(QS[step]) && step > 0 && step < QS.length - 1) step += navDir;
+  if (cpPending()) return renderCheckpoint();
   const t = T(), x = t.x, q = QS[step], c = C[S.land], qt = t.Q[q];
   $('qOf').textContent = x.qof(step + 1, QS.length); $('qSee').textContent = SEE();
   $('qSeg').innerHTML = QS.map((k, i) => `<i class="${i === step ? 'now' : answered(k) ? 'done' : ''}"></i>`).join('');
@@ -883,13 +898,24 @@ function renderQ() {
 function renderLive() {
   const t = T(), x = t.x, o = compute(), tight = Math.abs(o.T[2] - o.T[0]) < .3;
   const lo = Math.max(0.1, 100 - o.T[2]), hi2 = Math.max(0.1, 100 - o.T[0]);
-  const range = tight ? topTxt(o.T[1]).toUpperCase() : `TOP ${fmt(Math.round(lo), 0)}–${fmt(Math.round(hi2), 0)}${LANG === 'da' ? ' %' : '%'}`;
+  const range = tight ? topTxt(o.T[1]).toUpperCase() : `TOP ${rnd(lo)}–${rnd(hi2)}${LANG === 'da' ? ' %' : '%'}`;
   const share = nAnswered() / QS.length, sh = x.sharp[Math.min(3, Math.floor(share * 4))];
   $('lvTop').textContent = range; $('stTop').textContent = range; $('lvRange').textContent = t.people(pplTxt(o.T[1]));
   $('lvLand').textContent = cname(C[S.land]).toUpperCase(); $('lvSharp').textContent = sh; $('stSharp').textContent = sh;
   $('lvBar').style.width = $('stBar').style.width = Math.round(share * 100) + '%';
 }
-function nextStep() { if (step >= QS.length - 1) return finish(); step++; renderQ(); focusQ(); }
+const KIDQ = ['inc', 'form', 'boern'];
+function skipQ(q) { if (q === 'region') return !C[S.land].reg; return S.alder != null && S.alder < 18 && KIDQ.includes(q); }
+let cpShown = false;
+const cpPending = () => !cpShown && !editMode && QS[step] === 'inc' && navDir === 1 && S.incP == null && S.ind == null;
+function renderCheckpoint() {
+  cpShown = true; const t = T(), x = t.x, o = compute(), lo = Math.max(0.1, 100 - o.T[2]), hi2 = Math.max(0.1, 100 - o.T[0]);
+  $('qOf').textContent = x.qof(step + 1, QS.length);
+  $('q').innerHTML = `<p class="mono" style="color:var(--gold);margin:0 0 8px">${esc(x.cpKick)}</p><h2>${esc(x.cpH(rnd(lo), rnd(hi2)))}</h2><p class="help">${esc(x.cpP)}</p>
+    <div class="qnav"><button type="button" class="btn" id="cpSee">${esc(x.see)}</button><button type="button" class="btn gold" id="cpGo">${esc(x.cpGo)}</button></div>`;
+  renderLive();
+}
+function nextStep() { let s = step + 1; while (s < QS.length && skipQ(QS[s])) s++; if (s >= QS.length) return finish(); step = s; navDir = 1; renderQ(); focusQ(); }
 function finish() { editMode = false; show('result'); }
 function focusQ() { const h = $('q').querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({preventScroll: true}); } window.scrollTo({top: 0}); }
 function ansText(q) {
@@ -924,6 +950,8 @@ $('q').addEventListener('click', e => {
   const o = e.target.closest('.opt'); if (o) return choose(o.dataset.v);
   const st = e.target.closest('[data-step]');
   if (st) { const k = st.dataset.step, d = Number(st.dataset.d), [mn, mx] = k === 'hh' ? [1, 8] : [2, 10]; S[k] = Math.min(mx, Math.max(mn, S[k] + d)); touched(); renderQ(); return; }
+  if (e.target.id === 'cpGo') { renderQ(); focusQ(); return; }
+  if (e.target.id === 'cpSee') return finish();
   if (e.target.id === 'skip') skip();
   if (e.target.id === 'next') { navDir = 1; nextStep(); }
 });
@@ -939,7 +967,7 @@ $('q').addEventListener('input', e => {
   if (q === 'finc') { S.find = v; S.findP = null; } if (q === 'fform') { S.fform = v; S.fformP = null; }
   touched(); renderLive(); for (const b of $('q').querySelectorAll('.opt')) b.setAttribute('aria-pressed', 'false');
 });
-$('qBack').addEventListener('click', () => { if (step === 0 || editMode) { editMode ? finish() : show('home'); return; } navDir = -1; step--; if (QS[step] === 'region' && !C[S.land].reg) step--; renderQ(); focusQ(); });
+$('qBack').addEventListener('click', () => { if (step === 0 || editMode) { editMode ? finish() : show('home'); return; } navDir = -1; step--; while (step > 0 && skipQ(QS[step])) step--; renderQ(); focusQ(); });
 $('qSee').addEventListener('click', finish);
 $('qChips').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { step = QS.indexOf(b.dataset.go); renderQ(); focusQ(); } });
 
@@ -968,8 +996,8 @@ function renderResult() {
   $('verdict').textContent = V[0]; $('vtext').textContent = V[1];
   drawDots(vals[0], tab === 'T' ? o.T[0] : vals[0], tab === 'T' ? o.T[2] : vals[0]);
   $('sL').textContent = topTxt(o.L); $('sP').textContent = topTxt(o.P[1]); $('sF').textContent = topTxt(o.F[1]); $('sE').textContent = topTxt(o.E); $('sEl').textContent = t.sc[3](cname(c));
-  const nMiss = QS.filter(q => !answered(q) && (q !== 'region' || c.reg)).length;
-  $('rChips').innerHTML = chipList('r') + (nMiss ? `<button type="button" class="chip more" data-go="${QS.find(q => !answered(q) && (q !== 'region' || c.reg))}">${esc(x.more(nMiss))}</button>` : '');
+  const nMiss = QS.filter(q => !answered(q) && !skipQ(q)).length;
+  $('rChips').innerHTML = chipList('r') + (nMiss ? `<button type="button" class="chip more" data-go="${QS.find(q => !answered(q) && !skipQ(q))}">${esc(x.more(nMiss))}</button>` : '');
   $('whatif').innerHTML = x.wi.map((w, i) => `<button type="button" data-w="${i}"${i === 3 ? ' class="spinw"' : ''}>${esc(w)}</button>`).join('');
   renderStack();
   $('facts').replaceChildren(...facts(o, c).map(f => { const li = document.createElement('li'); li.textContent = f; return li; }));
@@ -1024,6 +1052,9 @@ $('over').addEventListener('click', () => {
   toast(T().x.cleared, T().x.undo, () => { Object.assign(S, before); save(); show('result'); });
 });
 $('toShare').addEventListener('click', () => $('share').scrollIntoView({behavior: 'smooth'}));
+$('shareBarB').addEventListener('click', () => $('share').scrollIntoView({behavior: 'smooth'}));
+new IntersectionObserver(es => { for (const e of es) $('shareBar').classList.toggle('away', e.isIntersecting); }).observe($('share'));
+if (matchMedia('(min-width: 821px)').matches) $('moreA').open = true;
 
 /* share card */
 function renderCard() {
@@ -1090,6 +1121,7 @@ function applyLang(l) {
   $('globe').setAttribute('aria-label', x.spPress); $('globe').setAttribute('title', x.spPress);
   set('mlink', x.mlink); set('mBack', x.back); set('spLab', x.spLab); set('lvLab', x.live); set('stLab', x.live); set('privacy', t.privacy);
   ['lg1', 'lg2', 'lg3', 'lg4'].forEach((id, i) => set(id, t.lg[i])); set('sLl', t.sc[0]); set('sPl', t.sc[1]); set('sFl', t.sc[2]); set('ap', t.ap);
+  set('shareBarB', x.shareBar); set('moreAs', x.moreAreas);
   set('tb1', x.tabs[0]); set('tb3', x.tabs[2]); set('wCont', x.cont); set('wFresh', x.fresh);
   for (const el of document.querySelectorAll('[data-lang]')) el.hidden = el.dataset.lang !== l;
   if (D) { const da = l === 'da', P = ['oek', 'form', 'uddannelse'];
@@ -1123,7 +1155,7 @@ async function load() {
     if (location.hash === '#method') view = 'method';
     await document.fonts.ready.catch(() => {});
     applyLang(LANG);
-    loadWorld().then(() => { if (view === 'result') renderCard(); });
+    loadWorld().then(() => { if (view === 'result') renderCard(); if (view === 'home' && !pending) setTimeout(() => { if (view === 'home' && !pending && !spinning) autoSpin(); }, 700); });
   } catch (e) { $('status').textContent = 'Could not load data. Try reloading the page.'; console.error(e); }
 }
 window.__t = {compute, S, C, getD: () => D, show, doSpin};
