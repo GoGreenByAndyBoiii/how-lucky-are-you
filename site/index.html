@@ -154,6 +154,7 @@ h1,h2,h3{margin:0;font-family:var(--disp);font-weight:800;text-transform:upperca
 .share h2{font-size:34px}
 .share p{color:var(--mute)}
 .sharebtns{display:flex;flex-wrap:wrap;gap:10px}
+.social{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.social a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);text-decoration:none;font-size:14px}.social a:hover{border-color:var(--cream)}
 @media(max-width:820px){.share{grid-template-columns:minmax(0,1fr)}.share img{order:-1}}
 
 /* areas */
@@ -205,6 +206,7 @@ footer p{margin:4px 0;max-width:80ch}
 <main id="vHome" class="wrap">
   <section class="home">
     <div>
+      <div class="welcome" id="friend" hidden style="background:var(--cream);color:var(--ink)"><span id="fTxt"></span><button class="btn small gold" type="button" id="fGo"></button></div>
       <div class="welcome" id="welcome" hidden><span id="wTxt"></span><span style="display:flex;gap:8px"><button class="btn small" type="button" id="wCont"></button><button class="btn small" type="button" id="wFresh"></button></span></div>
       <p class="mono" style="color:var(--gold);margin:0" id="kicker">THE BIRTH LOTTERY</p>
       <h1 id="h1">8.1 billion people entered the birth lottery.</h1>
@@ -305,6 +307,7 @@ footer p{margin:4px 0;max-width:80ch}
         <h2 id="shh">Share your ticket</h2>
         <p id="shp">Only your overall result and country are on the card. Never your income or family.</p>
         <div class="sharebtns"><button class="btn gold" type="button" id="doShare">Share image</button><a class="btn" id="dl" download="my-birth-lottery-ticket.png">Download</a><button class="btn" type="button" id="copyLink">Copy link to this scenario</button></div>
+        <div class="social" id="social"></div>
         <p class="fine" id="linkNote">The link contains your answers, so only share it if you're happy with that.</p>
       </div>
       <img id="card" alt="">
@@ -620,9 +623,9 @@ const X = {
   wi: ['…you grew up somewhere else?', '…your parents had been poor?', '…you were the other gender?', '…the lottery chose for you? Spin'], wiName: ['GREW UP ELSEWHERE', 'POOR PARENTS', 'OTHER GENDER'],
   cantS: "What this can't see", cantP: "Only a few things that can be counted. Not your own health, what you've been through, the people around you or how you feel about your life. Those often matter more than any of this.",
   toShare: 'Share this ticket', edit: 'Edit answers', over: 'Start over', undo: 'Undo', cleared: 'Started over.', changed: (a, b) => `Was ${a}, now ${b}. Your previous ticket is kept below.`,
-  shh: 'Share your ticket', shp: 'Only your overall result and country are on the card. Never your income or family.', doShare: 'Share image', dl: 'Download', copyLink: 'Copy link to this scenario', copied: 'Link copied', linkNote: "The link contains your answers, so only share it if you're happy with that.",
+  shareOn: n => 'Share on ' + n, sText: (top, n) => `I'm luckier than ${n} people in the birth lottery (${top}). What's your ticket?`, sJourney: (a, b) => `Born ${a}, now ${b}. Where did you land in the birth lottery?`, friend: (top, c, born) => born ? `Someone living in ${c} went from ${born} at birth to ${top} today.` : `Someone living in ${c} got ${top} in the birth lottery.`, friendBtn: 'What’s your ticket?', shh: 'Share your ticket', shp: 'Only your overall result and country are on the card. Never your income or family.', doShare: 'Share image', dl: 'Download', copyLink: 'Copy link to this scenario', copied: 'Link copied', linkNote: "The link contains your answers, so only share it if you're happy with that.",
   shTxt: "You're looking at someone's shared ticket.", shOwn: 'Test your own luck', me: 'ME', tkCountry: c => c,
-  card: {lab: 'MY TICKET', who: c => `LIVING IN ${c.toUpperCase()}`, ppl: n => `Luckier than ${n} people`, ask: 'What’s your ticket?', site: 'How Lucky Are You?'},
+  card: {jLab: 'MY JOURNEY', born: 'Born', now: 'Now', lab: 'MY TICKET', who: c => `LIVING IN ${c.toUpperCase()}`, ppl: n => `Luckier than ${n} people`, ask: 'What’s your ticket?', site: 'How Lucky Are You?'},
  },
  da: {kicker: 'FØDSELSLOTTERIET', h1: '8,1 milliarder mennesker deltog i fødselslotteriet.', lead: 'Drej hjulet og se, hvor et tilfældigt menneske lander. Find så ud af, hvor du landede.', start: 'Test dit eget held', spin: 'Drej lotteriet', spinAgain: 'Drej igen', fine: '2 minutter · ingen login · intet gemmes',
   spLab: 'TILFÆLDIG TRÆKNING', spPress: 'Tryk på et land, eller giv kloden et skub', spPick: 'DIT VALG', typical: 'typisk person', noData: 'Ingen data for det sted. Prøv et land.', spWhere: (c, b) => `Født i ${c}${b ? ', ' + b : ''}`, spLike: (n, c) => n >= 4 ? `Ca. 1 ud af ${n} mennesker på jorden bliver født i ${c}.` : `Mere end 1 ud af 4 mennesker på jorden bliver født her.`, spLike2: (c, p) => `${c}: ca. ${p} af verdens befolkning.`, spCount: n => `DINE TRÆK: ${n}`, spAvg: t => `GENNEMSNIT: ${t.toUpperCase()}`, poorer: 'fattigste halvdel i landet', richer: 'rigeste halvdel i landet',
@@ -634,9 +637,9 @@ const X = {
   wi: ['…du var vokset op et andet sted?', '…dine forældre havde været fattige?', '…du var det andet køn?', '…lotteriet valgte for dig? Drej'], wiName: ['VOKSET OP ANDETSTEDS', 'FATTIGE FORÆLDRE', 'ANDET KØN'],
   cantS: 'Det kan vi ikke se', cantP: 'Kun nogle få ting, der kan tælles. Ikke dit eget helbred, hvad du har været igennem, menneskene omkring dig eller hvordan du har det med dit liv. Det betyder ofte mere end alt det her.',
   toShare: 'Del dette lod', edit: 'Ret svar', over: 'Start forfra', undo: 'Fortryd', cleared: 'Startet forfra.', changed: (a, b) => `Før ${a}, nu ${b}. Dit forrige lod er gemt nedenfor.`,
-  shh: 'Del dit lod', shp: 'Kun dit samlede resultat og land står på kortet. Aldrig din indkomst eller familie.', doShare: 'Del billede', dl: 'Download', copyLink: 'Kopiér link til scenariet', copied: 'Link kopieret', linkNote: 'Linket indeholder dine svar, så del det kun, hvis du er tryg ved det.',
+  shareOn: n => 'Del på ' + n, sText: (top, n) => `Jeg er heldigere end ${n} mennesker i fødselslotteriet (${top}). Hvad er dit lod?`, sJourney: (a, b) => `Født ${a}, i dag ${b}. Hvor landede du i fødselslotteriet?`, friend: (top, c, born) => born ? `En, der bor i ${c}, gik fra ${born} ved fødslen til ${top} i dag.` : `En, der bor i ${c}, fik ${top} i fødselslotteriet.`, friendBtn: 'Hvad er dit lod?', shh: 'Del dit lod', shp: 'Kun dit samlede resultat og land står på kortet. Aldrig din indkomst eller familie.', doShare: 'Del billede', dl: 'Download', copyLink: 'Kopiér link til scenariet', copied: 'Link kopieret', linkNote: 'Linket indeholder dine svar, så del det kun, hvis du er tryg ved det.',
   shTxt: 'Du kigger på en andens delte lod.', shOwn: 'Test dit eget held', me: 'MIG', tkCountry: c => c,
-  card: {lab: 'MIT LOD', who: c => `BOR I ${c.toUpperCase()}`, ppl: n => `Heldigere end ${n} mennesker`, ask: 'Hvad er dit lod?', site: 'How Lucky Are You?'},
+  card: {jLab: 'MIN REJSE', born: 'Født', now: 'I dag', lab: 'MIT LOD', who: c => `BOR I ${c.toUpperCase()}`, ppl: n => `Heldigere end ${n} mennesker`, ask: 'Hvad er dit lod?', site: 'How Lucky Are You?'},
  }
 };
 const T = () => ({...TXT[LANG], x: X[LANG]});
@@ -889,7 +892,9 @@ function revealSpin() {
   $('spAvg').textContent = spins.length ? x.spAvg(topTxt(spins.reduce((s, v) => s + v.top, 0) / spins.length)) : '';
   $('spinTxt').textContent = spins.length ? x.spinAgain : x.spin;
 }
+let FRIEND = null;
 function renderHome() {
+  $('friend').hidden = !FRIEND; if (FRIEND) { $('fTxt').textContent = T().x.friend(FRIEND.top, cname(C[FRIEND.c]), FRIEND.born); $('fGo').textContent = T().x.friendBtn; }
   const x = T().x, has = !sharedView && S.land && nAnswered() > 1;
   $('welcome').hidden = !has;
   if (has) { const o = compute(); $('wTxt').textContent = x.welcome(topTxt(o.T[1])); }
@@ -1094,6 +1099,7 @@ new IntersectionObserver(es => { for (const e of es) $('shareBar').classList.tog
 if (matchMedia('(min-width: 821px)').matches) $('moreA').open = true;
 
 /* share card */
+const journey = o => { const d = o.T[1] - o.F[1]; return Math.abs(d) >= 15 ? Math.sign(d) : 0; };
 function renderCard() {
   const o = last; if (!o) return;
   const t = T(), k = t.x.card, c = C[S.land], W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
@@ -1103,23 +1109,37 @@ function renderCard() {
   if (WORLD) { const P = d3.geoOrthographic().rotate(centroidRot(NUM[S.land]) || [0, 0]).translate([W / 2, 430]).scale(250).clipAngle(90), path = d3.geoPath(P, g);
     g.beginPath(); g.arc(W / 2, 430, 250, 0, 7); g.fillStyle = '#172A55'; g.fill();
     g.beginPath(); path(d3.geoGraticule10()); g.strokeStyle = '#21366A'; g.lineWidth = 1; g.stroke();
-    for (const f of WORLD) { g.beginPath(); path(f); g.fillStyle = f.id === NUM[S.land] ? '#E9B949' : '#2E4577'; g.fill(); }
+    for (const f of WORLD) { g.beginPath(); path(f); g.fillStyle = f.id === NUM[S.land] ? '#E9B949' : (journey(o) && o.moved && f.id === NUM[grewC().c]) ? '#F3EAD7' : '#2E4577'; g.fill(); }
     g.beginPath(); g.arc(W / 2, 430, 250, 0, 7); g.strokeStyle = '#3A5288'; g.lineWidth = 3; g.stroke(); }
   const y0 = 760, rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
   g.fillStyle = '#C8392B'; rr(84, y0 + 16, W - 168, 400, 30); g.fill();
   g.fillStyle = '#F3EAD7'; rr(80, y0, W - 160, 400, 30); g.fill();
-  g.fillStyle = '#6B6253'; g.font = "500 24px 'IBM Plex Mono'"; g.fillText(k.lab + ' · ' + k.who(cname(c)), 130, y0 + 66);
-  g.fillStyle = '#1E1B16'; g.font = "900 170px 'Big Shoulders Display'"; g.fillText(topTxt(o.T[1]).toUpperCase(), 124, y0 + 230);
-  g.font = "500 38px 'Work Sans'"; g.fillText(k.ppl(pplTxt(o.T[1])), 130, y0 + 300);
+  const jr = journey(o);
+  g.fillStyle = '#6B6253'; g.font = "500 24px 'IBM Plex Mono'"; g.fillText((jr ? k.jLab : k.lab) + ' · ' + k.who(cname(c)), 130, y0 + 66);
+  if (jr) {
+    g.fillStyle = '#6B6253'; g.font = "800 54px 'Big Shoulders Display'"; g.fillText((k.born + ' ' + topTxt(o.F[1])).toUpperCase() + (o.moved ? ' · ' + cname(grewC()).toUpperCase() : ''), 128, y0 + 132);
+    { const ax = 140, top = y0 + 160, bot = y0 + 245; g.fillStyle = g.strokeStyle = jr > 0 ? '#2F7A4B' : '#8A4B3C'; g.lineWidth = 10; g.beginPath(); g.moveTo(ax, jr > 0 ? bot : top); g.lineTo(ax, jr > 0 ? top + 22 : bot - 22); g.stroke();
+      g.beginPath(); if (jr > 0) { g.moveTo(ax - 18, top + 26); g.lineTo(ax, top); g.lineTo(ax + 18, top + 26); } else { g.moveTo(ax - 18, bot - 26); g.lineTo(ax, bot); g.lineTo(ax + 18, bot - 26); } g.closePath(); g.fill(); }
+    g.fillStyle = '#1E1B16'; g.font = "900 128px 'Big Shoulders Display'"; g.fillText((k.now + ' ' + topTxt(o.T[1])).toUpperCase(), 170, y0 + 250);
+    g.font = "500 30px 'Work Sans'"; g.fillText(k.ppl(pplTxt(o.T[1])), 130, y0 + 306);
+  } else {
+    g.fillStyle = '#1E1B16'; g.font = "900 170px 'Big Shoulders Display'"; g.fillText(topTxt(o.T[1]).toUpperCase(), 124, y0 + 230);
+    g.font = "500 38px 'Work Sans'"; g.fillText(k.ppl(pplTxt(o.T[1])), 130, y0 + 300);
+  }
   g.strokeStyle = '#CBBE9F'; g.setLineDash([14, 10]); g.lineWidth = 4; g.beginPath(); g.moveTo(80, y0 + 336); g.lineTo(W - 80, y0 + 336); g.stroke(); g.setLineDash([]);
   g.fillStyle = '#0F1B36'; for (const xx of [80, W - 80]) { g.beginPath(); g.arc(xx, y0 + 336, 18, 0, 7); g.fill(); }
   g.fillStyle = '#6B6253'; g.font = "500 22px 'IBM Plex Mono'"; g.fillText('No. ' + serial(), 130, y0 + 376);
   g.fillStyle = '#F3EAD7'; g.font = "800 50px 'Big Shoulders Display'"; g.fillText(k.ask.toUpperCase(), 80, H - 70);
   g.fillStyle = '#E9B949'; g.font = "500 28px 'Work Sans'"; g.textAlign = 'right'; g.fillText(location.host || 'howluckyareyou', W - 80, H - 76); g.textAlign = 'left';
+  const su = socialURL(o), st = (jr ? t.x.sJourney(topTxt(o.F[1]), topTxt(o.T[1])) : t.x.sText(topTxt(o.T[1]), pplTxt(o.T[1]))), mob = /Android|iPhone|iPad/i.test(navigator.userAgent);
+  const L = [['Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(su)], ['WhatsApp', 'https://wa.me/?text=' + encodeURIComponent(st + ' ' + su)], ['X', 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(st) + '&url=' + encodeURIComponent(su)]];
+  if (mob) L.push(['Messenger', 'fb-messenger://share?link=' + encodeURIComponent(su)]);
+  $('social').innerHTML = L.map(([n, h]) => `<a href="${h}" target="_blank" rel="noopener">${esc(t.x.shareOn(n))}</a>`).join('');
   const url = cv.toDataURL('image/png'); $('card').src = url; $('card').alt = `${k.lab} ${topTxt(o.T[1])}`; $('dl').href = url;
 }
 const enc = s => { const o = {}; for (const [k, v] of Object.entries(s)) if (v != null && v !== S0[k]) o[k] = v; return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const dec = q => { try { return JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return null; } };
+const socialURL = o => location.origin + '/?r=' + S.land + '-' + Math.round(1000 - o.T[1] * 10) + (journey(o) ? '-' + Math.round(1000 - o.F[1] * 10) : '') + (journey(o) && o.moved ? '-' + grewC().c : '');
 const shareURL = () => location.origin + location.pathname + '?t=' + enc(S);
 $('copyLink').addEventListener('click', async () => { try { await navigator.clipboard.writeText(shareURL()); toast(T().x.copied); } catch (e) { prompt('', shareURL()); } });
 $('doShare').addEventListener('click', async () => {
@@ -1132,7 +1152,8 @@ $('shOwn').addEventListener('click', () => { sharedView = false; $('sharedBar').
 /* ---------- nav + lang ---------- */
 $('logo').addEventListener('click', () => show('home'));
 $('start').addEventListener('click', () => { editMode = false; step = 0; show('quiz'); });
-$('spinBtn').addEventListener('click', doSpin);
+$('spinBtn').addEventListener('click', () => doSpin());
+$('fGo').addEventListener('click', () => { FRIEND = null; history.replaceState(null, '', location.pathname); editMode = false; step = 0; show('quiz'); });
 { const gl = $('globe'); let drag = null;
   gl.setAttribute('role', 'button'); gl.tabIndex = 0;
   gl.addEventListener('pointerdown', e => { if (spinning) { drag = null; return; }
@@ -1188,6 +1209,8 @@ async function load() {
     const wmed = key => { const xs = D.countries.filter(c => c.raw[key] != null).map(c => [c.raw[key], c.pop]).sort((a, b) => a[0] - b[0]); const tot = xs.reduce((s, x) => s + x[1], 0); let acc = 0; for (const [v, w] of xs) { acc += w; if (acc >= tot / 2) return v; } };
     const wavg = key => { let s = 0, w = 0; for (const c of D.countries) if (c.raw[key] != null) { s += c.raw[key] * c.pop; w += c.pop; } return s / w; };
     D.medVisa = wmed('visa'); D.happyW = wavg('happy');
+    const rp = (new URLSearchParams(location.search).get('r') || '').split('-');
+    if (rp[0] && C[rp[0]] && rp[1]) { const tp = v => topTxt(100 - Number(v) / 10); FRIEND = {c: rp[0], top: tp(rp[1]), born: rp[2] ? tp(rp[2]) : null}; }
     const q = new URLSearchParams(location.search).get('t'), shared = q && dec(q);
     let saved = null; try { saved = JSON.parse(localStorage.getItem('hlay3')) || JSON.parse(localStorage.getItem('hlay2')); } catch (e) {}
     if (shared && C[shared.land]) { Object.assign(S, S0, shared); sharedView = true; $('sharedBar').hidden = false; view = 'result'; }
