@@ -804,7 +804,12 @@ function facts(o, c) {
 
 
 /* ---------- views ---------- */
+// Anonym tæller: kun antal pr. dag (ingen cookies, ingen personlige data). Kun på det rigtige domæne.
+const HIT_ON = /howluckyareyou\.org$/.test(location.hostname);
+function hit(e) { if (!HIT_ON) return; try { fetch('https://lmwiljhgnbafjwflztum.supabase.co/rest/v1/rpc/hlay_hit', {method: 'POST', keepalive: true, headers: {apikey: 'sb_publishable_VLhXRiKyx7P-4iuydOwv9w_lzYZ3ejT', 'Content-Type': 'application/json'}, body: JSON.stringify({e})}).catch(() => {}); } catch (x) {} }
+try { if (!sessionStorage.getItem('hlay-v')) { sessionStorage.setItem('hlay-v', '1'); hit('visit'); } } catch (x) { hit('visit'); }
 function show(v) {
+  if (v === 'quiz' && view !== 'quiz' && step === 0) hit('start');
   view = v;
   $('shareBar').hidden = v !== 'result';
   for (const [id, k] of [['vHome', 'home'], ['vQuiz', 'quiz'], ['vRes', 'result'], ['vMethod', 'method']]) $(id).hidden = k !== v;
@@ -863,7 +868,7 @@ function countryAt(gl, cx, cy) {
 }
 function pickCountry(code) {
   const c = C[code], La = landScore(c, '', false, null, null), Tv = .5 * La + .5 * pers(c.so[49], c.sf[49], c.edu[49]);
-  pending = {c: code, p: 50, top: rankCdf(D.cdf.T, Tv), pick: true}; turnTo(NUM[code]); revealSpin();
+  hit('tap'); pending = {c: code, p: 50, top: rankCdf(D.cdf.T, Tv), pick: true}; turnTo(NUM[code]); revealSpin();
 }
 function spinTo(num, dir) {
   const target = WORLD && centroidRot(num); if (!target) { spinning = false; revealSpin(); return; }
@@ -888,7 +893,7 @@ function autoSpin() { pending = drawSpin(); pending.auto = true; spinning = true
 const from0 = () => rot[0];
 function doSpin(dir) {
   if (spinning) return;
-  pending = drawSpin(); spins.push({c: pending.c, top: pending.top}); spins = spins.slice(-200);
+  hit('spin'); pending = drawSpin(); spins.push({c: pending.c, top: pending.top}); spins = spins.slice(-200);
   try { localStorage.setItem('hlay-spins', JSON.stringify(spins)); } catch (e) {}
   $('spWhere').textContent = '…'; $('spTop').textContent = '···'; $('spLike').textContent = '';
   if (WORLD) { spinning = true; spinTo(NUM[pending.c], dir); } else revealSpin();
@@ -966,7 +971,7 @@ function renderCheckpoint() {
   renderLive();
 }
 function nextStep() { let s = step + 1; while (s < QS.length && skipQ(QS[s])) s++; if (s >= QS.length) return finish(); step = s; navDir = 1; renderQ(); focusQ(); }
-function finish() { editMode = false; show('result'); }
+function finish() { editMode = false; hit('result'); show('result'); }
 function focusQ() { const h = $('q').querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({preventScroll: true}); } window.scrollTo({top: 0}); }
 function ansText(q) {
   const t = T(), c = C[S.land], pctLabel = p => t.lev[PCTS.indexOf(p)] ?? '';
@@ -1092,7 +1097,7 @@ function scenario(name, fn, tb) {
   fn(); touched(); keepTicket(name); renderResult();
   toast(T().x.changed(a, val()), T().x.undo, () => { Object.assign(S, S0, before); touched(); renderResult(); });
 }
-$('whatif').addEventListener('click', e => {
+$('whatif').addEventListener('click', e => { if (e.target.closest('[data-w]')) hit('whatif');
   const b = e.target.closest('[data-w]'); if (!b) return; const i = Number(b.dataset.w), x = T().x;
   if (i === 0) { keepTicket(); editMode = true; goStep('grew'); }
   if (i === 1) scenario(x.wiName[1], () => { S.findP = 10; S.find = null; S.fformP = 10; S.fform = null; S.hjaelp = 'nej'; }, 'F');
@@ -1152,12 +1157,14 @@ const enc = s => { const o = {}; for (const [k, v] of Object.entries(s)) if (v !
 const dec = q => { try { return JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return null; } };
 const socialURL = o => location.origin + '/t/' + S.land + '-' + Math.round(1000 - o.T[1] * 10) + (journey(o) ? '-' + Math.round(1000 - o.F[1] * 10) : '') + (journey(o) && o.moved ? '-' + grewC().c : '') + (LANG === 'da' ? '?l=da' : '');
 const shareURL = () => location.origin + location.pathname + '?t=' + enc(S);
-$('copyLink').addEventListener('click', async () => { try { await navigator.clipboard.writeText(shareURL()); toast(T().x.copied); } catch (e) { prompt('', shareURL()); } });
-$('doShare').addEventListener('click', async () => {
+$('copyLink').addEventListener('click', async () => { hit('share'); try { await navigator.clipboard.writeText(shareURL()); toast(T().x.copied); } catch (e) { prompt('', shareURL()); } });
+$('doShare').addEventListener('click', async () => { hit('share');
   const blob = await (await fetch($('card').src)).blob(), file = new File([blob], 'my-birth-lottery-ticket.png', {type: 'image/png'});
   const data = {title: 'How Lucky Are You?', text: `${lastV} ${topTxt(last.T[1])}`, url: location.origin + location.pathname};
   try { if (navigator.canShare && navigator.canShare({files: [file]})) await navigator.share({...data, files: [file]}); else if (navigator.share) await navigator.share(data); else $('dl').click(); } catch (e) {}
 });
+$('social').addEventListener('click', e => { if (e.target.closest('a')) hit('share'); });
+$('dl').addEventListener('click', e => { if (e.isTrusted) hit('share'); });
 $('shOwn').addEventListener('click', () => { sharedView = false; $('sharedBar').hidden = true; const land = S.land; Object.assign(S, S0); S.land = land; history.replaceState(null, '', '/'); step = 0; show('quiz'); });
 
 /* ---------- nav + lang ---------- */

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Statistik · How Lucky Are You?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=IBM+Plex+Mono:wght@500&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0F1B36;--cream:#F3EAD7;--gold:#E9B949;--red:#C8392B;--ink:#1E1B16;--mute:#B9C1DA;--line:rgba(243,234,215,.16)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--cream);font:16px/1.5 'Work Sans',system-ui,sans-serif}
+main{max-width:880px;margin:0 auto;padding:32px 20px 60px}
+h1{font:900 40px/1 'Big Shoulders Display',sans-serif;margin:0 0 4px;letter-spacing:.01em}
+.k{font:500 13px 'IBM Plex Mono',monospace;color:var(--gold);letter-spacing:.08em;text-transform:uppercase}
+.sub{color:var(--mute);margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:28px}
+.tile{background:var(--cream);color:var(--ink);border-radius:14px;padding:16px 18px;box-shadow:0 6px 0 var(--red)}
+.tile .k{color:#6B6253}
+.tile b{display:block;font:900 46px/1.05 'Big Shoulders Display',sans-serif;margin:6px 0 2px}
+.tile small{color:#6B6253}
+.tile.main{background:var(--gold)}
+.sec{border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.sec h2{font:800 24px 'Big Shoulders Display',sans-serif;margin:0 0 12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{font:500 13px 'IBM Plex Mono',monospace;background:transparent;color:var(--cream);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+svg text{font:500 11px 'IBM Plex Mono',monospace;fill:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}
+td:first-child,th:first-child{text-align:left}
+th{font:500 12px 'IBM Plex Mono',monospace;color:var(--mute);font-weight:500}
+form{display:flex;gap:8px;max-width:420px}
+input{flex:1;font:inherit;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--cream)}
+button.go{font:800 18px 'Big Shoulders Display',sans-serif;background:var(--gold);color:var(--ink);border:0;border-radius:10px;padding:0 18px;cursor:pointer}
+.err{color:#F29B8F;margin-top:10px}
+.note{color:var(--mute);font-size:13px;margin-top:18px}
+a{color:var(--gold)}
+</style>
+</head>
+<body>
+<main>
+  <div class="k">howluckyareyou.org</div>
+  <h1>Statistik</h1>
+  <p class="sub" id="sub">Kun for dig. Tal tælles anonymt: ingen cookies, ingen personlige data.</p>
+
+  <div id="login" hidden>
+    <form id="f"><input id="key" type="password" placeholder="Din statistik-kode" autocomplete="current-password"><button class="go">Vis</button></form>
+    <div class="err" id="err" hidden>Forkert kode.</div>
+  </div>
+
+  <div id="out" hidden>
+    <div class="grid" id="tiles"></div>
+    <div class="sec">
+      <h2>Pr. dag (UTC), seneste 30 dage</h2>
+      <div class="tabs" id="tabs"></div>
+      <div id="chart"></div>
+    </div>
+    <div class="sec">
+      <h2>Seneste 14 dage</h2>
+      <div id="tbl"></div>
+    </div>
+    <p class="note">Tal fra før tælleren blev slået til (11. dec. 2026) er ikke med. "Besøg" tælles én gang pr. browser-session. Opdatér siden for nye tal. <a href="#" id="out1">Log ud</a></p>
+  </div>
+</main>
+<script>
+const URL_ = 'https://lmwiljhgnbafjwflztum.supabase.co/rest/v1/rpc/hlay_stats', KEY = 'sb_publishable_VLhXRiKyx7P-4iuydOwv9w_lzYZ3ejT';
+const EV = [
+  ['result', 'Har tjekket deres held', 'gennemførte quizzen'],
+  ['spin', 'Globus-spins', 'knap eller sving'],
+  ['visit', 'Besøg', 'sessioner'],
+  ['start', 'Startede quizzen', ''],
+  ['tap', 'Trykkede på et land', 'på globussen'],
+  ['share', 'Delinger', 'del, kopiér, download'],
+  ['whatif', '"Hvad hvis"-klik', '']
+];
+const $ = id => document.getElementById(id), nf = n => Number(n || 0).toLocaleString('da-DK');
+let data = null, sel = 'result';
+async function load(k) {
+  const r = await fetch(URL_, {method: 'POST', headers: {apikey: KEY, 'Content-Type': 'application/json'}, body: JSON.stringify({k})});
+  const j = await r.json();
+  if (!j) { localStorage.removeItem('hlay-stats-key'); $('login').hidden = false; $('out').hidden = true; if (k) $('err').hidden = false; return; }
+  localStorage.setItem('hlay-stats-key', k); data = j; $('login').hidden = true; $('out').hidden = false; render();
+}
+function series(ev, n) {
+  const m = {}; (data.days || []).forEach(d => { if (d.event === ev) m[d.day] = d.n; });
+  const out = [], t = new Date(); t.setUTCHours(0, 0, 0, 0);
+  for (let i = n - 1; i >= 0; i--) { const d = new Date(t - i * 864e5).toISOString().slice(0, 10); out.push([d, m[d] || 0]); }
+  return out;
+}
+function render() {
+  const T = data.total || {}, today = new Date().toISOString().slice(0, 10), td = ev => ((data.days || []).find(d => d.day === today && d.event === ev) || {}).n || 0;
+  const start = T.start || 0, res = T.result || 0;
+  $('tiles').innerHTML = EV.map(([e, l, s], i) => `<div class="tile${i === 0 ? ' main' : ''}"><div class="k">${l}</div><b>${nf(T[e])}</b><small>I dag: ${nf(td(e))}${s ? ' · ' + s : ''}</small></div>`).join('')
+    + `<div class="tile"><div class="k">Gennemførelse</div><b>${start ? Math.round(100 * res / start) + ' %' : '–'}</b><small>af dem, der startede</small></div>`;
+  $('tabs').innerHTML = EV.map(([e, l]) => `<button type="button" data-e="${e}" aria-pressed="${e === sel}">${l}</button>`).join('');
+  const s = series(sel, 30), max = Math.max(1, ...s.map(x => x[1])), W = 840, H = 220, bw = W / s.length;
+  $('chart').innerHTML = `<svg viewBox="0 0 ${W} ${H + 24}" width="100%" role="img" aria-label="${sel} pr. dag">`
+    + s.map(([d, v], i) => { const h = Math.round((H - 18) * v / max); return `<rect x="${i * bw + 2}" y="${H - h}" width="${bw - 4}" height="${h}" rx="3" fill="#E9B949"><title>${d}: ${nf(v)}</title></rect>${v ? `<text x="${i * bw + bw / 2}" y="${H - h - 4}" text-anchor="middle">${nf(v)}</text>` : ''}`; }).join('')
+    + s.map(([d], i) => i % 5 === 4 || i === 0 ? `<text x="${i * bw + bw / 2}" y="${H + 16}" text-anchor="middle">${d.slice(8)}/${+d.slice(5, 7)}</text>` : '').join('') + `</svg>`;
+  const days = series('visit', 14).map(x => x[0]).filter(d => d >= '2026-12-11').reverse();
+  const cell = (d, e) => nf(((data.days || []).find(x => x.day === d && x.event === e) || {}).n || 0);
+  $('tbl').innerHTML = `<table><tr><th>Dag</th>${EV.map(([, l]) => `<th>${l}</th>`).join('')}</tr>` + days.map(d => `<tr><td>${d.slice(8)}/${+d.slice(5, 7)}</td>${EV.map(([e]) => `<td>${cell(d, e)}</td>`).join('')}</tr>`).join('') + `</table>`;
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (b) { sel = b.dataset.e; render(); } });
+$('f').addEventListener('submit', e => { e.preventDefault(); $('err').hidden = true; load($('key').value.trim()); });
+$('out1').addEventListener('click', e => { e.preventDefault(); localStorage.removeItem('hlay-stats-key'); location.reload(); });
+const saved = localStorage.getItem('hlay-stats-key'); if (saved) load(saved); else $('login').hidden = false;
+</script>
+</body>
+</html>
