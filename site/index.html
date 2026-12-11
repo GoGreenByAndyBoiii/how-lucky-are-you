@@ -71,7 +71,8 @@ h1,h2,h3{margin:0;font-family:var(--disp);font-weight:800;text-transform:upperca
 .actions{display:grid;gap:10px;max-width:380px}
 .welcome{background:var(--panel);border-radius:12px;padding:14px 16px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;max-width:460px}
 .fine{font-size:12px;color:var(--mute);margin:10px 0 0}
-@media(max-width:820px){.home{grid-template-columns:minmax(0,1fr);gap:14px}.home>div:first-child{display:contents}.home .welcome,.home .mono,.home h1,.home .lead{order:1}.home .lead{margin:0}.home .spinwrap{order:2}.home .actions{order:3;max-width:none}.home .fine{order:4;margin:0}.home h1{font-size:clamp(32px,11vw,44px);overflow-wrap:anywhere}.globe{max-width:230px}.spin{margin-top:-40px}}
+.ctr{font:500 12px 'IBM Plex Mono',monospace;color:var(--mute);margin:6px 0 0;display:flex;align-items:center;gap:7px;letter-spacing:.03em}.ctr b{color:var(--gold);font-weight:500;font-variant-numeric:tabular-nums}.ctr i{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:ctrp 2s ease-in-out infinite}@keyframes ctrp{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.ctr i{animation:none}}
+@media(max-width:820px){.home{grid-template-columns:minmax(0,1fr);gap:14px}.home>div:first-child{display:contents}.home .welcome,.home .mono,.home h1,.home .lead{order:1}.home .lead{margin:0}.home .spinwrap{order:2}.home .actions{order:3;max-width:none}.home .fine{order:4;margin:0}.home .ctr{order:4;margin:0}.home h1{font-size:clamp(32px,11vw,44px);overflow-wrap:anywhere}.globe{max-width:230px}.spin{margin-top:-40px}}
 
 /* quiz */
 .qbar{position:sticky;top:0;z-index:5;background:var(--night);border-bottom:1px solid var(--hair);padding:10px 0}
@@ -216,6 +217,7 @@ footer p{margin:4px 0;max-width:80ch}
         <button class="btn" type="button" id="spinBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4v6h6"/><path d="M20 20v-6h-6"/><path d="M5.5 15a7 7 0 0 0 12 2.5M18.5 9a7 7 0 0 0-12-2.5"/></svg><span id="spinTxt">Spin the lottery</span></button>
       </div>
       <p class="fine" id="fine">2 minutes · no sign-up · nothing is stored</p>
+      <p class="ctr" id="ctr" hidden aria-live="polite"><i></i><b id="ctrN">0</b> <span id="ctrL">tickets drawn so far</span></p>
     </div>
     <div class="spinwrap">
       <svg class="globe" id="globe" viewBox="0 0 500 500" role="img" aria-label="Globe"></svg>
@@ -617,7 +619,7 @@ const TXT = {
 
 
 const X = {
- en: {kicker: 'THE BIRTH LOTTERY', h1: '8.1 billion people entered the birth lottery.', lead: 'Spin to see where a random person lands. Then find out where you did.', start: 'Now test your own luck', spin: 'Spin the lottery', spinAgain: 'Spin again', fine: '2 minutes · no sign-up · nothing is stored',
+ en: {kicker: 'THE BIRTH LOTTERY', h1: '8.1 billion people entered the birth lottery.', lead: 'Spin to see where a random person lands. Then find out where you did.', ctrL: 'tickets drawn so far', start: 'Now test your own luck', spin: 'Spin the lottery', spinAgain: 'Spin again', fine: '2 minutes · no sign-up · nothing is stored',
   spLab: 'RANDOM DRAW', spPress: 'Tap a country, or give the globe a spin', spPick: 'YOUR PICK', typical: 'typical person', noData: 'No data for that spot. Try a country.', spWhere: (c, b) => `Born in ${c}${b ? ', ' + b : ''}`, spLike: (n, c) => n >= 4 ? `About 1 in ${n} people on Earth is born in ${c}.` : `More than 1 in 4 people on Earth is born here.`, spLike2: (c, p) => `${c}: about ${p} of the world's people.`, spCount: n => `YOUR SPINS: ${n}`, spAvg: t => `AVERAGE: ${t.toUpperCase()}`, poorer: 'poorer half of the country', richer: 'richer half of the country',
   welcome: t => `Welcome back. Your last ticket: ${t}.`, cont: 'Continue', fresh: 'Start fresh', mlink: 'How it works', back: 'Back',
   qof: (i, n) => `QUESTION ${i} OF ${n}`, wLab: 'Weighting:', wOpts: ['Balanced', 'Mostly money', 'Mostly health & freedom'], wInfo: 'There is no single correct weighting. Balanced splits country and personal economy 50/50. Mostly money puts 70% on your own economy. Mostly health & freedom puts more weight on health, safety, freedom and environment.', cpKick: 'HALFWAY CHECK', cpH: r => `Your ticket so far: ${r}.`, cpP: 'That is already a fair guess. The money questions narrow it down the most, and every one is optional.', cpGo: 'Make it sharper', shareBar: 'Share this ticket', moreAreas: 'See all 12 areas', see: 'See result', update: 'Update my ticket', live: 'YOUR TICKET SO FAR', sharp: ['Rough guess', 'Getting sharper', 'Pretty sharp', 'Sharp'],
@@ -631,7 +633,7 @@ const X = {
   shTxt: "You're looking at someone's shared ticket.", shOwn: 'Test your own luck', me: 'ME', tkCountry: c => c,
   card: {jLab: 'MY JOURNEY', born: 'Born', now: 'Now', lab: 'MY TICKET', who: c => `LIVING IN ${c.toUpperCase()}`, ppl: n => `Luckier than ${n} people`, ask: 'What’s your ticket?', quick: '2 MIN · FREE · NO SIGN-UP', site: 'How Lucky Are You?'},
  },
- da: {kicker: 'FØDSELSLOTTERIET', h1: '8,1 milliarder mennesker deltog i fødselslotteriet.', lead: 'Drej hjulet og se, hvor et tilfældigt menneske lander. Find så ud af, hvor du landede.', start: 'Test dit eget held', spin: 'Drej lotteriet', spinAgain: 'Drej igen', fine: '2 minutter · ingen login · intet gemmes',
+ da: {kicker: 'FØDSELSLOTTERIET', h1: '8,1 milliarder mennesker deltog i fødselslotteriet.', ctrL: 'lodder trukket indtil nu', lead: 'Drej hjulet og se, hvor et tilfældigt menneske lander. Find så ud af, hvor du landede.', start: 'Test dit eget held', spin: 'Drej lotteriet', spinAgain: 'Drej igen', fine: '2 minutter · ingen login · intet gemmes',
   spLab: 'TILFÆLDIG TRÆKNING', spPress: 'Tryk på et land, eller giv kloden et skub', spPick: 'DIT VALG', typical: 'typisk person', noData: 'Ingen data for det sted. Prøv et land.', spWhere: (c, b) => `Født i ${c}${b ? ', ' + b : ''}`, spLike: (n, c) => n >= 4 ? `Ca. 1 ud af ${n} mennesker på jorden bliver født i ${c}.` : `Mere end 1 ud af 4 mennesker på jorden bliver født her.`, spLike2: (c, p) => `${c}: ca. ${p} af verdens befolkning.`, spCount: n => `DINE TRÆK: ${n}`, spAvg: t => `GENNEMSNIT: ${t.toUpperCase()}`, poorer: 'fattigste halvdel i landet', richer: 'rigeste halvdel i landet',
   welcome: t => `Velkommen tilbage. Dit sidste lod: ${t}.`, cont: 'Fortsæt', fresh: 'Start forfra', mlink: 'Sådan virker det', back: 'Tilbage',
   qof: (i, n) => `SPØRGSMÅL ${i} AF ${n}`, wLab: 'Vægtning:', wOpts: ['Balanceret', 'Mest penge', 'Mest sundhed & frihed'], wInfo: 'Der findes ikke én rigtig vægtning. Balanceret deler land og egen økonomi 50/50. Mest penge lægger 70 % på din egen økonomi. Mest sundhed & frihed vægter sundhed, sikkerhed, frihed og miljø højere.', cpKick: 'HALVVEJS', cpH: r => `Dit lod indtil nu: ${r}.`, cpP: 'Det er allerede et fair gæt. Spørgsmålene om penge gør det mest præcist, og alle er valgfrie.', cpGo: 'Gør det skarpere', shareBar: 'Del dette lod', moreAreas: 'Se alle 12 områder', see: 'Se resultat', update: 'Opdatér mit lod', live: 'DIT LOD INDTIL NU', sharp: ['Groft gæt', 'Skarpere', 'Ret skarpt', 'Skarpt'],
@@ -808,6 +810,15 @@ function facts(o, c) {
 const HIT_ON = /howluckyareyou\.org$/.test(location.hostname);
 function hit(e) { if (!HIT_ON) return; try { fetch('https://lmwiljhgnbafjwflztum.supabase.co/rest/v1/rpc/hlay_hit', {method: 'POST', keepalive: true, headers: {apikey: 'sb_publishable_VLhXRiKyx7P-4iuydOwv9w_lzYZ3ejT', 'Content-Type': 'application/json'}, body: JSON.stringify({e})}).catch(() => {}); } catch (x) {} }
 try { if (!sessionStorage.getItem('hlay-v')) { sessionStorage.setItem('hlay-v', '1'); hit('visit'); } } catch (x) { hit('visit'); }
+// Offentlig tæller på forsiden: antal gennemførte resultater. Vises først fra 100, så et lavt tal ikke ser tomt ud.
+const CTR_MIN = 100; let ctrN = 0;
+function ctrShow(n) {
+  if (n < CTR_MIN) return; const el = $('ctrN'), from = ctrN, t0 = performance.now(), dur = from ? 600 : 1400; ctrN = n; $('ctr').hidden = false;
+  const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(from + (n - from) * e).toLocaleString(LANG === 'da' ? 'da-DK' : 'en-US'); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function ctrLoad() { fetch('https://lmwiljhgnbafjwflztum.supabase.co/rest/v1/rpc/hlay_public', {method: 'POST', headers: {apikey: 'sb_publishable_VLhXRiKyx7P-4iuydOwv9w_lzYZ3ejT', 'Content-Type': 'application/json'}, body: '{}'}).then(r => r.json()).then(n => ctrShow(Number(n) || 0)).catch(() => {}); }
+ctrLoad(); setInterval(() => { if (!document.hidden && view === 'home') ctrLoad(); }, 60000);
 function show(v) {
   if (v === 'quiz' && view !== 'quiz' && step === 0) hit('start');
   view = v;
@@ -1197,7 +1208,7 @@ function applyLang(l) {
   LANG = l; document.documentElement.lang = l; const t = T(), x = t.x;
   for (const b of document.querySelectorAll('.lang button')) b.setAttribute('aria-pressed', String(b.dataset.l === l));
   const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
-  for (const k of ['kicker', 'h1', 'lead', 'start', 'fine', 'hAns', 'hAnsS', 'hWi', 'hTk', 'hTkS', 'cantS', 'cantP', 'toShare', 'edit', 'over', 'shh', 'shp', 'doShare', 'dl', 'copyLink', 'linkNote', 'shTxt', 'shOwn']) set(k, x[k]);
+  for (const k of ['kicker', 'h1', 'lead', 'start', 'fine', 'ctrL', 'hAns', 'hAnsS', 'hWi', 'hTk', 'hTkS', 'cantS', 'cantP', 'toShare', 'edit', 'over', 'shh', 'shp', 'doShare', 'dl', 'copyLink', 'linkNote', 'shTxt', 'shOwn']) set(k, x[k]);
   $('globe').setAttribute('aria-label', x.spPress); $('globe').setAttribute('title', x.spPress);
   set('mlink', x.mlink); set('mBack', x.back); set('spLab', x.spLab); set('lvLab', x.live); set('stLab', x.live); set('privacy', t.privacy);
   ['lg1', 'lg2', 'lg3', 'lg4'].forEach((id, i) => set(id, t.lg[i])); set('sLl', t.sc[0]); set('sPl', t.sc[1]); set('sFl', t.sc[2]); set('ap', t.ap);
