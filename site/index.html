@@ -810,8 +810,8 @@ function facts(o, c) {
 const HIT_ON = /howluckyareyou\.org$/.test(location.hostname);
 function hit(e) { if (!HIT_ON) return; try { fetch('https://lmwiljhgnbafjwflztum.supabase.co/rest/v1/rpc/hlay_hit', {method: 'POST', keepalive: true, headers: {apikey: 'sb_publishable_VLhXRiKyx7P-4iuydOwv9w_lzYZ3ejT', 'Content-Type': 'application/json'}, body: JSON.stringify({e})}).catch(() => {}); } catch (x) {} }
 try { if (!sessionStorage.getItem('hlay-v')) { sessionStorage.setItem('hlay-v', '1'); hit('visit'); } } catch (x) { hit('visit'); }
-// Offentlig tæller på forsiden: antal gennemførte resultater. Vises først fra 100, så et lavt tal ikke ser tomt ud.
-const CTR_MIN = 100; let ctrN = 0;
+// Offentlig tæller på forsiden: antal gennemførte resultater plus globus-spins. Vises først fra 25, så et lavt tal ikke ser tomt ud.
+const CTR_MIN = 25; let ctrN = 0;
 function ctrShow(n) {
   if (n < CTR_MIN) return; const el = $('ctrN'), from = ctrN, t0 = performance.now(), dur = from ? 600 : 1400; ctrN = n; $('ctr').hidden = false;
   const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(from + (n - from) * e).toLocaleString(LANG === 'da' ? 'da-DK' : 'en-US'); if (k < 1) requestAnimationFrame(step); };
