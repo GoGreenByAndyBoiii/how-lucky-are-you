@@ -49,6 +49,9 @@ h1,h2,h3{margin:0;font-family:var(--disp);font-weight:800;text-transform:upperca
 .game .reveal{background:var(--cream);color:var(--ink);border-radius:14px;padding:18px;display:grid;gap:6px;animation:gpop .35s ease-out}
 .game .pts{font-family:var(--disp);font-weight:900;font-size:64px;line-height:1;color:var(--gold)}
 .game .row2{display:flex;gap:10px;flex-wrap:wrap}.game .row2 .btn{flex:1;min-width:160px}
+.gen2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gen2 .reveal{gap:2px;padding:14px}.gen2 .reveal b{font-family:var(--disp);font-weight:900;font-size:clamp(26px,6vw,40px);line-height:1}.gen2 .reveal b.l{font-size:clamp(20px,4.6vw,28px)}
+.gsel{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gsel label{display:grid;gap:4px;font-size:13px;color:var(--mute)}.gsel label.full{grid-column:1/-1}.gsel select{min-height:48px;font:inherit;font-size:16px;border-radius:12px;padding:0 12px;background:var(--card,#18284D);color:var(--cream);border:1px solid var(--line)}
+.gst{display:grid;gap:8px}.gst .clue{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:baseline}.gst .clue i{font-style:normal;color:var(--pmute)}.gst .clue s{text-decoration:none;color:#8A8070;font-family:var(--disp);font-weight:900;font-size:22px}
 .game .meter{display:flex;gap:6px}.game .meter i{flex:1;height:6px;border-radius:3px;background:var(--line)}.game .meter i.on{background:var(--gold)}
 @keyframes gpop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
 @media(max-width:420px){.game .opts{grid-template-columns:1fr}}
@@ -227,6 +230,9 @@ footer p{margin:4px 0;max-width:80ch}
   </header>
 </div>
 
+<!-- GENERATIONS -->
+<main id="vGen" class="wrap" hidden><section class="game" id="gen" aria-live="polite"></section></main>
+
 <!-- GAME -->
 <main id="vGame" class="wrap" hidden><section class="game" id="game" aria-live="polite"></section></main>
 
@@ -247,6 +253,7 @@ footer p{margin:4px 0;max-width:80ch}
       <p class="fine" id="fine">2 minutes · no sign-up · nothing is stored</p>
       <p class="ctr" id="ctr" hidden aria-live="polite"><i></i><b id="ctrN">0</b> <span id="ctrL">tickets drawn so far</span></p>
       <button class="gamelink" type="button" id="gameBtn"><span id="gameTxt">Bored? Guess the country</span> →</button>
+      <button class="gamelink" type="button" id="genBtn"><span id="genTxt">Boomer or Gen Z? Compare generations</span> →</button>
     </div>
     <div class="spinwrap">
       <svg class="globe" id="globe" viewBox="0 0 500 500" role="img" aria-label="Globe"></svg>
@@ -942,16 +949,75 @@ $('game').addEventListener('click', async e => {
   }
 });
 $('gameBtn').addEventListener('click', () => { newGame(); show('game'); });
+/* ---------- generations: a side branch, not part of the main lottery ---------- */
+const GEN_K = ['boomers', 'genx', 'millennials', 'genz', 'alpha'];
+const GN = {
+  en: {btn: 'Boomer or Gen Z? Compare generations', title: 'Compare generations', lead: 'Pick a country and two generations. Each ticket shows how a typical baby born there ranked among all babies born worldwide that year.',
+    country: 'Country', a: 'Generation', b: 'Compare with', of: 'of babies born that year',
+    g: {boomers: ['Boomers', '1946–64'], genx: ['Gen X', '1965–80'], millennials: ['Millennials', '1981–96'], genz: ['Gen Z', '1997–2012'], alpha: ['Gen Alpha', '2013–']},
+    born: y => `born ${y}`, same: 'Same ticket. But the world they were born into:', up: (a, b, d) => `${b} climbed past ${d}% of the world’s babies compared with ${a}.`, down: (a, b, d) => `${b} fell behind ${d}% of the world’s babies compared with ${a}.`,
+    rows: {le: 'Life expectancy at birth', cm: 'Children who died before 5', gdp: 'Income per person in childhood', sch: 'Years of school', dem: 'Democracy (0–100)'}, yrs: 'yrs',
+    note: 'A simpler side model: country level only, 5 areas, each generation shown by one birth year (1955, 1972, 1988, 2005, 2016). Housing costs are not included: there is no data for most of the world. Data: Our World in Data (UN, Maddison, V-Dem, Lee-Lee).',
+    share: 'Share this comparison', back: 'Back', copied: 'Copied. Paste it anywhere.', mine: 'Now test your own luck',
+    shareTxt: (c, a, ra, b, rb) => `${a} vs ${b} in ${c}: ${ra} → ${rb} of the world’s babies. Compare yours:`},
+  da: {btn: 'Boomer eller Gen Z? Sammenlign generationer', title: 'Sammenlign generationer', lead: 'Vælg et land og to generationer. Hvert lod viser, hvordan et typisk barn født dér lå blandt alle børn født i verden det år.',
+    country: 'Land', a: 'Generation', b: 'Sammenlign med', of: 'af årets nyfødte',
+    g: {boomers: ['Boomers', '1946–64'], genx: ['Gen X', '1965–80'], millennials: ['Millennials', '1981–96'], genz: ['Gen Z', '1997–2012'], alpha: ['Gen Alpha', '2013–']},
+    born: y => `født ${y}`, same: 'Samme lod. Men verden, de blev født ind i:', up: (a, b, d) => `${b} er rykket forbi ${d} % af verdens nyfødte i forhold til ${a}.`, down: (a, b, d) => `${b} er faldet ${d} % tilbage i forhold til ${a}.`,
+    rows: {le: 'Forventet levealder ved fødslen', cm: 'Børn døde før 5 år', gdp: 'Indkomst pr. person i barndommen', sch: 'Års skolegang', dem: 'Demokrati (0–100)'}, yrs: 'år',
+    note: 'En enklere sidemodel: kun landeniveau, 5 områder, og hver generation vises ved ét fødselsår (1955, 1972, 1988, 2005, 2016). Boligpriser er ikke med: der findes ikke data for det meste af verden. Data: Our World in Data (FN, Maddison, V-Dem, Lee-Lee).',
+    share: 'Del sammenligningen', back: 'Tilbage', copied: 'Kopieret. Sæt det ind, hvor du vil.', mine: 'Test nu dit eget held',
+    shareTxt: (c, a, ra, b, rb) => `${a} vs. ${b} i ${c}: ${ra} → ${rb} af verdens nyfødte. Sammenlign selv:`}
+};
+let GD = null, GS = null;
+const genRank = x => { const t = Math.max(.1, 100 - x); return t <= 50 ? 'top ' + pcTxt(t) : (LANG === 'da' ? 'heldigere end ' : 'luckier than ') + pcTxt(Math.max(.1, x)); };
+async function renderGen() {
+  const el = $('gen'), n = GN[LANG];
+  if (!GD) { el.innerHTML = '<p class="mono">…</p>'; try { GD = await (await fetch('gen.json')).json(); } catch (x) { el.innerHTML = '<p>Could not load data.</p>'; return; } }
+  if (!GS) GS = {c: GD.c[S.land] ? S.land : 'USA', a: 'boomers', b: 'genz'};
+  const codes = Object.keys(GD.c).filter(c => C[c]).sort((x, y) => cnameCap(C[x]).localeCompare(cnameCap(C[y]), LANG));
+  const d = GD.c[GS.c] || {}, A = d[GS.a], B = d[GS.b], yA = GD.years[GS.a], yB = GD.years[GS.b];
+  const opt = (k, sel) => GEN_K.map(g => `<option value="${g}"${g === sel ? ' selected' : ''}>${esc(n.g[g][0])}</option>`).join('');
+  const tk = (g, v, y) => { const r = v ? genRank(v[0]).toUpperCase() : '–'; return `<div class="reveal"><span class="mono">${esc(n.g[g][0].toUpperCase())} · ${esc(n.born(y).toUpperCase())}</span><b${r.length > 10 ? ' class="l"' : ''}>${esc(r)}</b><span style="font-size:13px">${esc(n.of)}</span></div>`; };
+  const fm = {le: v => fmt(v, 0) + ' ' + n.yrs, cm: v => fmt(v, v < 10 ? 1 : 0) + ' %', gdp: v => '$' + (v >= 10000 ? fmt(v / 1000, 0) : fmt(v / 1000, 1)) + 'k', sch: v => fmt(v, 0), dem: v => fmt(v * 100, 0)};
+  const idx = {le: 1, cm: 2, gdp: 3, dem: 4, sch: 5};
+  const rows = ['le', 'cm', 'gdp', 'sch', 'dem'].map(k => { const a = A && A[idx[k]], b = B && B[idx[k]]; return `<div class="clue"><i>${esc(n.rows[k])}</i><s>${a == null ? '–' : esc(fm[k](a))}</s><span>→</span><b>${b == null ? '–' : esc(fm[k](b))}</b></div>`; }).join('');
+  let verdict = '';
+  if (A && B) { const dd = Math.round(B[0] - A[0]); verdict = Math.abs(dd) < 3 ? n.same : dd > 0 ? n.up(n.g[GS.a][0], n.g[GS.b][0], dd) : n.down(n.g[GS.a][0], n.g[GS.b][0], -dd); }
+  el.innerHTML = `<div class="top"><span class="mono">${esc(n.title.toUpperCase())}</span><button class="btn small" type="button" data-n="home">${esc(n.back)}</button></div>
+    <h2>${esc(n.g[GS.a][0])} vs. ${esc(n.g[GS.b][0])}</h2><p style="margin:0;color:var(--mute)">${esc(n.lead)}</p>
+    <div class="gsel"><label class="full">${esc(n.country)}<select id="genC">${codes.map(c => `<option value="${c}"${c === GS.c ? ' selected' : ''}>${esc(cnameCap(C[c]))}</option>`).join('')}</select></label>
+      <label>${esc(n.a)}<select id="genA">${opt('a', GS.a)}</select></label><label>${esc(n.b)}<select id="genB">${opt('b', GS.b)}</select></label></div>
+    <div class="gen2">${tk(GS.a, A, yA)}${tk(GS.b, B, yB)}</div>
+    ${verdict ? `<p style="margin:0;font-weight:600;color:var(--gold)">${esc(verdict)}</p>` : ''}
+    <div class="gst">${rows}</div>
+    <p style="margin:0;font-size:13px;color:var(--mute)">${esc(n.note)}</p>
+    <div class="row2"><button class="btn gold" type="button" data-n="share">${esc(n.share)}</button><button class="btn" type="button" data-n="mine">${esc(n.mine)}</button></div>
+    <p class="mono" id="genMsg" aria-live="polite" style="color:var(--gold)"></p>`;
+}
+$('gen').addEventListener('change', e => { if (!GS) return; if (e.target.id === 'genC') GS.c = e.target.value; if (e.target.id === 'genA') GS.a = e.target.value; if (e.target.id === 'genB') GS.b = e.target.value; renderGen(); });
+$('gen').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return; const n = GN[LANG], a = b.dataset.n;
+  if (a === 'home') { if (location.hash === '#gen') history.replaceState(null, '', location.pathname + location.search); show('home'); }
+  else if (a === 'mine') { editMode = false; step = 0; show('quiz'); }
+  else if (a === 'share') {
+    hit('share'); const d = GD.c[GS.c], txt = n.shareTxt(cnameCap(C[GS.c]), n.g[GS.a][0], genRank(d[GS.a][0]), n.g[GS.b][0], genRank(d[GS.b][0])), url = 'https://howluckyareyou.org/#gen';
+    try { if (navigator.share) { await navigator.share({text: txt, url}); return; } } catch (x) { if (x && x.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(txt + ' ' + url); $('genMsg').textContent = n.copied; } catch (x) { $('genMsg').textContent = txt + ' ' + url; }
+  }
+});
+$('genBtn').addEventListener('click', () => { hit('gen'); show('gen'); });
 function show(v) {
   if (v === 'quiz' && view !== 'quiz' && step === 0) hit('start');
   view = v;
   $('shareBar').hidden = v !== 'result';
-  for (const [id, k] of [['vHome', 'home'], ['vQuiz', 'quiz'], ['vRes', 'result'], ['vMethod', 'method'], ['vGame', 'game']]) $(id).hidden = k !== v;
+  for (const [id, k] of [['vHome', 'home'], ['vQuiz', 'quiz'], ['vRes', 'result'], ['vMethod', 'method'], ['vGame', 'game'], ['vGen', 'gen']]) $(id).hidden = k !== v;
   window.scrollTo({top: 0});
   if (v === 'quiz') renderQ();
   if (v === 'result') renderResult();
   if (v === 'home') renderHome();
   if (v === 'game') renderGame();
+  if (v === 'gen') renderGen();
 }
 let toastTimer = null;
 function toast(msg, label, fn) {
@@ -1341,7 +1407,7 @@ function applyLang(l) {
   $('globe').setAttribute('aria-label', x.spPress); $('globe').setAttribute('title', x.spPress);
   set('mlink', x.mlink); set('mBack', x.back); set('spLab', x.spLab); set('lvLab', x.live); set('stLab', x.live); set('privacy', t.privacy);
   ['lg1', 'lg2', 'lg3', 'lg4'].forEach((id, i) => set(id, t.lg[i])); set('sLl', t.sc[0]); set('sPl', t.sc[1]); set('sFl', t.sc[2]); set('ap', t.ap);
-  set('shareBarB', x.shareBar); set('gameTxt', GX[l].btn); if (view === 'game' && G) renderGame(); set('moreAs', x.moreAreas);
+  set('shareBarB', x.shareBar); set('gameTxt', GX[l].btn); set('genTxt', GN[l].btn); if (view === 'game' && G) renderGame(); if (view === 'gen') renderGen(); set('moreAs', x.moreAreas);
   set('tb1', x.tabs[0]); set('tb3', x.tabs[2]); set('wCont', x.cont); set('wFresh', x.fresh);
   for (const el of document.querySelectorAll('[data-lang]')) el.hidden = el.dataset.lang !== l;
   if (D) { const da = l === 'da', P = ['oek', 'form', 'uddannelse'];
@@ -1376,6 +1442,7 @@ async function load() {
     else { const reg = ((navigator.language || '').split('-')[1] || '').toUpperCase(); const hit = D.countries.find(c => c.a2 === reg); S.land = hit ? hit.c : (LANG === 'da' ? 'DNK' : 'USA'); }
     if (location.hash === '#method') view = 'method';
     if (location.hash === '#game') { view = 'game'; newGame(); }
+    if (location.hash === '#gen') view = 'gen';
     await document.fonts.ready.catch(() => {});
     applyLang(LANG);
     loadWorld().then(() => { if (view === 'result') renderCard(); if (view === 'home' && !pending) setTimeout(() => { if (view === 'home' && !pending && !spinning) autoSpin(); }, 700); });
