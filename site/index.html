@@ -16,6 +16,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://howluckyareyou.org/og.png">
 <meta name="theme-color" content="#0F1B36">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <meta name="claude:search" content="How Lucky Are You: an interactive birth lottery. Spin a random birth weighted by population, then answer optional questions (country, where you grew up, age, income, wealth, education, parents) to see roughly where you rank among the world's 8 billion people, shown as a lottery ticket. Try what-if scenarios, collect tickets, share a ticket card. English and Danish.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Mono:wght@500&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -44,7 +48,8 @@ h1,h2,h3{margin:0;font-family:var(--disp);font-weight:800;text-transform:upperca
 
 /* header */
 .hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}
-.logo{font-family:var(--disp);font-weight:900;font-size:22px;letter-spacing:.04em;line-height:.92;text-transform:uppercase;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.logo span{white-space:nowrap}.logo img{flex:none}@media(max-width:820px){.logo img{width:34px;height:34px}}
+.logo{display:flex;align-items:center;gap:10px;color:inherit;font-family:var(--disp);font-weight:900;font-size:22px;letter-spacing:.04em;line-height:.92;text-transform:uppercase;background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .hdr nav{display:flex;gap:8px;align-items:center}
 .lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .lang button{border:0;background:transparent;min-height:38px;min-width:44px;cursor:pointer;font-size:13px}
@@ -198,7 +203,7 @@ footer p{margin:4px 0;max-width:80ch}
 <body>
 <div class="wrap">
   <header class="hdr">
-    <button class="logo" id="logo" type="button" aria-label="How Lucky Are You? Home">How lucky<br>are you?</button>
+    <button class="logo" id="logo" type="button" aria-label="How Lucky Are You? Home"><img src="/logo.svg" alt="" width="40" height="40"><span>How lucky<br>are you?</span></button>
     <nav><a class="btn small" href="#method" id="mlink">How it works</a><div class="lang" role="group" aria-label="Language"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="da" aria-pressed="false">DA</button></div></nav>
   </header>
 </div>
