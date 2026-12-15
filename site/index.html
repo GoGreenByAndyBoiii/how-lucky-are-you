@@ -33,6 +33,25 @@ a{color:var(--cream)}a:hover{color:var(--gold)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 [hidden]{display:none!important}
 h1,h2,h3{margin:0;font-family:var(--disp);font-weight:800;text-transform:uppercase;line-height:1;letter-spacing:.01em;text-wrap:balance}
+.gamelink{background:none;border:0;padding:6px 0;margin:2px 0 0;color:var(--mute);font:500 13px var(--mono, monospace);cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(185,193,218,.4)}.gamelink:hover{color:var(--gold)}.home .gamelink{order:4}
+.game .clue b.l{font-size:20px}
+.game{max-width:640px;margin:0 auto;padding:20px 0 60px;display:flex;flex-direction:column;gap:16px}
+.game .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.game h2{font-family:var(--disp);font-weight:900;font-size:clamp(34px,7vw,52px);line-height:1;margin:0;text-transform:uppercase}
+.game .clues{display:grid;gap:10px}
+.game .clue{background:var(--cream);color:var(--ink);border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;box-shadow:0 6px 0 -2px var(--red);animation:gpop .35s ease-out}
+.game .clue b{font-family:var(--disp);font-weight:900;font-size:26px;text-align:right}
+.game .clue span{color:var(--pmute);font-size:14px}
+.game .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.game .opts .btn{min-height:58px;font-weight:600}
+.game .opts .btn[disabled]{opacity:.35;text-decoration:line-through;cursor:default}
+.game .opts .btn.ok{background:var(--gold);color:var(--ink);border-color:var(--gold);opacity:1;text-decoration:none}
+.game .reveal{background:var(--cream);color:var(--ink);border-radius:14px;padding:18px;display:grid;gap:6px;animation:gpop .35s ease-out}
+.game .pts{font-family:var(--disp);font-weight:900;font-size:64px;line-height:1;color:var(--gold)}
+.game .row2{display:flex;gap:10px;flex-wrap:wrap}.game .row2 .btn{flex:1;min-width:160px}
+.game .meter{display:flex;gap:6px}.game .meter i{flex:1;height:6px;border-radius:3px;background:var(--line)}.game .meter i.on{background:var(--gold)}
+@keyframes gpop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:420px){.game .opts{grid-template-columns:1fr}}
 .wrap{max-width:1080px;margin:0 auto;padding:0 max(18px,4vw)}
 .mono{font-family:var(--mono);font-size:11px;letter-spacing:.04em}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:16px;font-weight:500;text-decoration:none}
@@ -48,7 +67,7 @@ h1,h2,h3{margin:0;font-family:var(--disp);font-weight:800;text-transform:upperca
 
 /* header */
 .hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}
-.logo span{white-space:nowrap}.logo img{flex:none}@media(max-width:820px){.logo img{width:34px;height:34px}}
+.logo span{white-space:nowrap}@media(max-width:430px){.logo{font-size:18px;gap:7px}.logo img{width:28px!important;height:28px!important}#mlink{padding:0 10px;font-size:14px}}@media(max-width:380px){.logo{font-size:16px}#mlink{padding:0 8px;font-size:13px}.lang button{padding-inline:9px!important;min-width:0!important}.hdr nav{gap:6px}}.logo img{flex:none}@media(max-width:820px){.logo img{width:34px;height:34px}}
 .logo{display:flex;align-items:center;gap:10px;color:inherit;font-family:var(--disp);font-weight:900;font-size:22px;letter-spacing:.04em;line-height:.92;text-transform:uppercase;background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .hdr nav{display:flex;gap:8px;align-items:center}
 .lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
@@ -208,6 +227,9 @@ footer p{margin:4px 0;max-width:80ch}
   </header>
 </div>
 
+<!-- GAME -->
+<main id="vGame" class="wrap" hidden><section class="game" id="game" aria-live="polite"></section></main>
+
 <!-- HOME -->
 <main id="vHome" class="wrap">
   <section class="home">
@@ -221,8 +243,10 @@ footer p{margin:4px 0;max-width:80ch}
         <button class="btn gold" type="button" id="start">Now test your own luck</button>
         <button class="btn" type="button" id="spinBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4v6h6"/><path d="M20 20v-6h-6"/><path d="M5.5 15a7 7 0 0 0 12 2.5M18.5 9a7 7 0 0 0-12-2.5"/></svg><span id="spinTxt">Spin the lottery</span></button>
       </div>
+
       <p class="fine" id="fine">2 minutes · no sign-up · nothing is stored</p>
       <p class="ctr" id="ctr" hidden aria-live="polite"><i></i><b id="ctrN">0</b> <span id="ctrL">tickets drawn so far</span></p>
+      <button class="gamelink" type="button" id="gameBtn"><span id="gameTxt">Bored? Guess the country</span> →</button>
     </div>
     <div class="spinwrap">
       <svg class="globe" id="globe" viewBox="0 0 500 500" role="img" aria-label="Globe"></svg>
@@ -824,15 +848,110 @@ function ctrShow(n) {
 }
 function ctrLoad() { fetch('https://lmwiljhgnbafjwflztum.supabase.co/rest/v1/rpc/hlay_public', {method: 'POST', headers: {apikey: 'sb_publishable_VLhXRiKyx7P-4iuydOwv9w_lzYZ3ejT', 'Content-Type': 'application/json'}, body: '{}'}).then(r => r.json()).then(n => ctrShow(Number(n) || 0)).catch(() => {}); }
 ctrLoad(); setInterval(() => { if (!document.hidden && view === 'home') ctrLoad(); }, 60000);
+/* ---------- game: guess the country from clues ---------- */
+const CONT = {"AFG":"as","ALB":"eu","DZA":"af","AND":"eu","AGO":"af","ATG":"na","ARG":"sa","ARM":"as","ABW":"na","AZE":"as","AUS":"oc","BHS":"na","BHR":"as","BGD":"as","BRB":"na","BLR":"eu","BEL":"eu","BLZ":"na","BEN":"af","BMU":"na","BTN":"as","BOL":"sa","BIH":"eu","BWA":"af","BRA":"sa","BRN":"as","BGR":"eu","BFA":"af","BDI":"af","KHM":"as","CMR":"af","CAN":"na","CYM":"na","CHL":"sa","COL":"sa","COM":"af","CRI":"na","CUB":"na","CUW":"na","CYP":"eu","COD":"af","DNK":"eu","ARE":"as","PSE":"as","CAF":"af","DOM":"na","DJI":"af","DMA":"na","ECU":"sa","EGY":"af","SLV":"na","CIV":"af","ERI":"af","EST":"eu","SWZ":"af","ETH":"af","FJI":"oc","PHL":"as","FIN":"eu","FRA":"eu","GAB":"af","GMB":"af","GEO":"as","GHA":"af","GRD":"na","GRC":"eu","GRL":"na","GTM":"na","GIN":"af","GNB":"af","GUY":"sa","HTI":"na","HND":"na","HKG":"as","IND":"as","IDN":"as","IRQ":"as","IRN":"as","IRL":"eu","ISL":"eu","ISR":"as","ITA":"eu","JAM":"na","JPN":"as","JOR":"as","CPV":"af","KAZ":"as","KEN":"af","CHN":"as","KGZ":"as","KIR":"oc","HRV":"eu","KWT":"as","LAO":"as","LSO":"af","LVA":"eu","LBN":"as","LBR":"af","LBY":"af","LTU":"eu","LUX":"eu","MAC":"as","MDG":"af","MWI":"af","MYS":"as","MDV":"as","MLI":"af","MLT":"eu","MAR":"af","MHL":"oc","MRT":"af","MUS":"af","MEX":"na","FSM":"oc","MDA":"eu","MNG":"as","MNE":"eu","MOZ":"af","MMR":"as","NAM":"af","NRU":"oc","NLD":"eu","NPL":"as","NZL":"oc","NIC":"na","NER":"af","NGA":"af","PRK":"as","MKD":"eu","NOR":"eu","OMN":"as","PAK":"as","PLW":"oc","PAN":"na","PNG":"oc","PRY":"sa","PER":"sa","POL":"eu","PRT":"eu","PRI":"na","QAT":"as","COG":"af","ROU":"eu","RUS":"eu","RWA":"af","KNA":"na","LCA":"na","VCT":"na","SLB":"oc","WSM":"oc","SMR":"eu","SAU":"as","CHE":"eu","SEN":"af","SRB":"eu","SYC":"af","SLE":"af","SGP":"as","SXM":"na","SVK":"eu","SVN":"eu","SOM":"af","ESP":"eu","LKA":"as","GBR":"eu","SDN":"af","SUR":"sa","SWE":"eu","ZAF":"af","KOR":"as","SSD":"af","SYR":"as","STP":"af","TJK":"as","TWN":"as","TZA":"af","TCD":"af","THA":"as","TLS":"as","CZE":"eu","TGO":"af","TON":"oc","TTO":"na","TUN":"af","TKM":"as","TCA":"na","TUV":"oc","TUR":"as","DEU":"eu","USA":"na","UGA":"af","UKR":"eu","HUN":"eu","URY":"sa","UZB":"as","VUT":"oc","VEN":"sa","VNM":"as","YEM":"as","ZMB":"af","ZWE":"af","GNQ":"af","AUT":"eu"};
+const GX = {
+  en: {btn: 'Bored? Guess the country', title: 'Guess the country', round: (i, n) => `Round ${i} of ${n}`, score: s => `Score: ${s}`,
+    lead: 'Three clues. Four countries. Fewer hints means more points.', hint: 'Give me a hint (−15)', noHint: 'No more hints', next: 'Next round', end: 'See my score',
+    right: (c, p) => `Yes! It's ${c}. +${p} points`, wrong: 'Not that one. Here is another clue.', revealed: c => `It was ${c}.`,
+    done: 'Your score', outOf: n => `out of ${n}`, again: 'Play again', share: 'Challenge a friend', mine: 'Now test your own luck', copied: 'Link copied. Send it to a friend.',
+    shareTxt: (s, n) => `I scored ${s}/${n} in Guess the Country on howluckyareyou.org. Can you beat me?`,
+    rank: s => s >= 450 ? 'World expert. Seriously impressive.' : s >= 350 ? 'Well travelled. Very good.' : s >= 220 ? 'Not bad. The world is tricky.' : 'The world is full of surprises. Try again?',
+    c: {luck: 'A typical person here', le: 'Life expectancy', visa: 'Visa-free travel', happy: 'Happiness', pop: 'Population', net: 'Use the internet', urban: 'Live in cities', cont: 'Continent', cur: 'Currency'},
+    u: {years: 'years', countries: 'countries', ten: '/ 10', mio: 'million', bn: 'billion'},
+    cont: {af: 'Africa', as: 'Asia', eu: 'Europe', na: 'North America', sa: 'South America', oc: 'Oceania'}},
+  da: {btn: 'Keder du dig? Gæt landet', title: 'Gæt landet', round: (i, n) => `Runde ${i} af ${n}`, score: s => `Point: ${s}`,
+    lead: 'Tre ledetråde. Fire lande. Jo færre hints, jo flere point.', hint: 'Giv mig et hint (−15)', noHint: 'Ikke flere hints', next: 'Næste runde', end: 'Se min score',
+    right: (c, p) => `Ja! Det er ${c}. +${p} point`, wrong: 'Ikke det. Her er en ledetråd mere.', revealed: c => `Det var ${c}.`,
+    done: 'Din score', outOf: n => `ud af ${n}`, again: 'Spil igen', share: 'Udfordr en ven', mine: 'Test nu dit eget held', copied: 'Linket er kopieret. Send det til en ven.',
+    shareTxt: (s, n) => `Jeg fik ${s}/${n} i Gæt landet på howluckyareyou.org. Kan du slå mig?`,
+    rank: s => s >= 450 ? 'Verdensekspert. Virkelig imponerende.' : s >= 350 ? 'Godt berejst. Rigtig flot.' : s >= 220 ? 'Ikke dårligt. Verden er svær.' : 'Verden er fuld af overraskelser. Prøv igen?',
+    c: {luck: 'En typisk person her', le: 'Forventet levealder', visa: 'Visumfri rejse', happy: 'Lykke', pop: 'Indbyggere', net: 'Bruger internettet', urban: 'Bor i byer', cont: 'Kontinent', cur: 'Valuta'},
+    u: {years: 'år', countries: 'lande', ten: '/ 10', mio: 'mio.', bn: 'mia.'},
+    cont: {af: 'Afrika', as: 'Asien', eu: 'Europa', na: 'Nordamerika', sa: 'Sydamerika', oc: 'Oceanien'}}
+};
+const G_ROUNDS = 5, G_BASE = 3;
+let G = null;
+const typTv = c => .5 * landScore(c, '', false, null, null) + .5 * pers(c.so[49], c.sf[49], c.edu[49]);
+function newGame() {
+  if (!D) { G = {pending: true}; return; }
+  const pool = D.countries.filter(c => c.pop >= 3e6 && !c.est && CONT[c.c]).map(c => c.c);
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  G = {pool, list: pool.slice(0, G_ROUNDS), i: 0, total: 0}; hit('game'); newRound();
+}
+function newRound() {
+  const code = G.list[G.i], c = C[code], tv = typTv(c);
+  const near = G.pool.filter(x => x !== code).map(x => [x, Math.abs(typTv(C[x]) - tv)]).sort((a, b) => a[1] - b[1]).slice(0, 8).map(x => x[0]);
+  for (let i = near.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [near[i], near[j]] = [near[j], near[i]]; }
+  const opts = [code, ...near.slice(0, 3)].sort(() => Math.random() - .5);
+  G.r = {code, opts, shown: G_BASE, wrong: [], solved: false, pts: 100, msg: ''};
+}
+function gClues(c) {
+  const g = GX[LANG], r = c.raw, out = [];
+  const add = (k, v) => { if (v != null) out.push([g.c[k], v]); };
+  add('luck', topTxt(rankCdf(D.cdf.T, typTv(c))).toUpperCase());
+  add('le', r.le != null ? fmt(r.le, 0) + ' ' + g.u.years : null);
+  add('visa', r.visa != null ? fmt(r.visa, 0) + ' ' + g.u.countries : null);
+  add('happy', r.happy != null ? fmt(r.happy, 1) + ' ' + g.u.ten : null);
+  add('pop', c.pop >= 1e9 ? fmt(c.pop / 1e9, 1) + ' ' + g.u.bn : fmt(c.pop / 1e6, c.pop < 1e7 ? 1 : 0) + ' ' + g.u.mio);
+  add('urban', r.urban != null ? fmt(r.urban, 0) + ' %' : null);
+  add('net', r.internet != null ? fmt(r.internet, 0) + ' %' : null);
+  add('cont', g.cont[CONT[c.c]]);
+  add('cur', c.cur);
+  return out;
+}
+function renderGame() {
+  const el = $('game'); if (!G || G.pending) { newGame(); if (!G || G.pending) return; }
+  const g = GX[LANG], n = G_ROUNDS;
+  if (G.i >= n) {
+    el.innerHTML = `<div class="top"><span class="mono">${esc(g.title.toUpperCase())}</span><button class="btn small" type="button" data-g="home">${esc(T().x.back || 'Back')}</button></div>
+      <div class="reveal" style="text-align:center"><span class="mono">${esc(g.done.toUpperCase())}</span><div class="pts">${G.total}</div><span>${esc(g.outOf(n * 100))}</span><b style="font-size:18px">${esc(g.rank(G.total))}</b></div>
+      <div class="row2"><button class="btn gold" type="button" data-g="share">${esc(g.share)}</button><button class="btn" type="button" data-g="again">${esc(g.again)}</button></div>
+      <button class="btn" type="button" data-g="mine">${esc(g.mine)}</button><p class="mono" id="gMsg" aria-live="polite" style="color:var(--gold)"></p>`;
+    return;
+  }
+  const r = G.r, c = C[r.code], clues = gClues(c), nShow = Math.min(r.shown, clues.length);
+  el.innerHTML = `<div class="top"><span class="mono">${esc(g.round(G.i + 1, n).toUpperCase())} · ${esc(g.score(G.total).toUpperCase())}</span><button class="btn small" type="button" data-g="home">${esc(T().x.back || 'Back')}</button></div>
+    <div class="meter">${Array.from({length: n}, (_, k) => `<i class="${k <= G.i ? 'on' : ''}"></i>`).join('')}</div>
+    <h2>${esc(g.title)}</h2>${G.i === 0 && nShow === G_BASE && !r.wrong.length ? `<p style="margin:0;color:var(--mute)">${esc(g.lead)}</p>` : ''}
+    <div class="clues">${clues.slice(0, nShow).map(([k, v]) => `<div class="clue"><span>${esc(k)}</span><b${v.length > 12 ? ' class="l"' : ''}>${esc(v)}</b></div>`).join('')}</div>
+    ${r.msg ? `<p style="margin:0;font-weight:600;color:${r.solved ? 'var(--gold)' : 'var(--cream)'}">${esc(r.msg)}</p>` : ''}
+    <div class="opts">${r.opts.map(o => `<button class="btn${r.solved && o === r.code ? ' ok' : ''}" type="button" data-o="${o}" ${r.wrong.includes(o) || (r.solved && o !== r.code) ? 'disabled' : ''}>${esc(cnameCap(C[o]))}</button>`).join('')}</div>
+    ${r.solved ? `<button class="btn gold" type="button" data-g="next">${esc(G.i + 1 >= n ? g.end : g.next)}</button>`
+      : `<button class="btn" type="button" data-g="hint" ${nShow >= clues.length ? 'disabled' : ''}>${esc(nShow >= clues.length ? g.noHint : g.hint)}</button>`}`;
+}
+$('game').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || b.disabled || !G) return; const g = GX[LANG];
+  if (b.dataset.o) {
+    const r = G.r; if (r.solved) return;
+    if (b.dataset.o === r.code) { r.solved = true; r.pts = Math.max(10, r.pts); G.total += r.pts; r.msg = g.right(cname(C[r.code]), r.pts); }
+    else { r.wrong.push(b.dataset.o); r.pts -= 25; r.shown++; r.msg = g.wrong;
+      if (r.wrong.length >= 3) { r.solved = true; r.pts = 0; r.msg = g.revealed(cname(C[r.code])); } }
+    renderGame(); return;
+  }
+  const a = b.dataset.g;
+  if (a === 'hint') { G.r.shown++; G.r.pts -= 15; G.r.msg = ''; renderGame(); }
+  else if (a === 'next') { G.i++; if (G.i < G_ROUNDS) newRound(); else hit('gameend'); renderGame(); window.scrollTo({top: 0}); }
+  else if (a === 'again') { newGame(); renderGame(); }
+  else if (a === 'home') { if (location.hash === '#game') history.replaceState(null, '', location.pathname + location.search); show('home'); }
+  else if (a === 'mine') { editMode = false; step = 0; show('quiz'); }
+  else if (a === 'share') {
+    hit('share'); const txt = g.shareTxt(G.total, G_ROUNDS * 100), url = 'https://howluckyareyou.org/#game';
+    try { if (navigator.share) { await navigator.share({text: txt, url}); return; } } catch (x) { if (x && x.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(txt + ' ' + url); $('gMsg').textContent = g.copied; } catch (x) { $('gMsg').textContent = txt + ' ' + url; }
+  }
+});
+$('gameBtn').addEventListener('click', () => { newGame(); show('game'); });
 function show(v) {
   if (v === 'quiz' && view !== 'quiz' && step === 0) hit('start');
   view = v;
   $('shareBar').hidden = v !== 'result';
-  for (const [id, k] of [['vHome', 'home'], ['vQuiz', 'quiz'], ['vRes', 'result'], ['vMethod', 'method']]) $(id).hidden = k !== v;
+  for (const [id, k] of [['vHome', 'home'], ['vQuiz', 'quiz'], ['vRes', 'result'], ['vMethod', 'method'], ['vGame', 'game']]) $(id).hidden = k !== v;
   window.scrollTo({top: 0});
   if (v === 'quiz') renderQ();
   if (v === 'result') renderResult();
   if (v === 'home') renderHome();
+  if (v === 'game') renderGame();
 }
 let toastTimer = null;
 function toast(msg, label, fn) {
@@ -1222,7 +1341,7 @@ function applyLang(l) {
   $('globe').setAttribute('aria-label', x.spPress); $('globe').setAttribute('title', x.spPress);
   set('mlink', x.mlink); set('mBack', x.back); set('spLab', x.spLab); set('lvLab', x.live); set('stLab', x.live); set('privacy', t.privacy);
   ['lg1', 'lg2', 'lg3', 'lg4'].forEach((id, i) => set(id, t.lg[i])); set('sLl', t.sc[0]); set('sPl', t.sc[1]); set('sFl', t.sc[2]); set('ap', t.ap);
-  set('shareBarB', x.shareBar); set('moreAs', x.moreAreas);
+  set('shareBarB', x.shareBar); set('gameTxt', GX[l].btn); if (view === 'game' && G) renderGame(); set('moreAs', x.moreAreas);
   set('tb1', x.tabs[0]); set('tb3', x.tabs[2]); set('wCont', x.cont); set('wFresh', x.fresh);
   for (const el of document.querySelectorAll('[data-lang]')) el.hidden = el.dataset.lang !== l;
   if (D) { const da = l === 'da', P = ['oek', 'form', 'uddannelse'];
@@ -1256,6 +1375,7 @@ async function load() {
     else if (saved && C[saved.land]) Object.assign(S, S0, saved);
     else { const reg = ((navigator.language || '').split('-')[1] || '').toUpperCase(); const hit = D.countries.find(c => c.a2 === reg); S.land = hit ? hit.c : (LANG === 'da' ? 'DNK' : 'USA'); }
     if (location.hash === '#method') view = 'method';
+    if (location.hash === '#game') { view = 'game'; newGame(); }
     await document.fonts.ready.catch(() => {});
     applyLang(LANG);
     loadWorld().then(() => { if (view === 'result') renderCard(); if (view === 'home' && !pending) setTimeout(() => { if (view === 'home' && !pending && !spinning) autoSpin(); }, 700); });
